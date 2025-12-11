@@ -3,9 +3,7 @@ package com.edt.controller;
 import com.edt.dto.AuthRequest;
 import com.edt.dto.AuthResponse;
 import com.edt.dto.RegisterRequest;
-import com.edt.model.Student;
-import com.edt.model.Teacher;
-import com.edt.model.User;
+import com.edt.model.entity.User;
 import com.edt.repository.UserRepository;
 import com.edt.repository.StudentRepository;
 import com.edt.repository.TeacherRepository;
@@ -35,19 +33,20 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
+        // 1. Create User (Account)
         var user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
         
         if (request.getRole() == User.Role.STUDENT) {
-            var student = new Student();
+            var student = new com.edt.model.entity.Student();
             student.setFirstName(request.getFirstName());
             student.setLastName(request.getLastName());
             student.setUser(user);
             studentRepository.save(student);
         } else if (request.getRole() == User.Role.TEACHER) {
-            var teacher = new Teacher();
+            var teacher = new com.edt.model.entity.Teacher();
             teacher.setFirstName(request.getFirstName());
             teacher.setLastName(request.getLastName());
             teacher.setUser(user);
@@ -56,6 +55,7 @@ public class AuthController {
             userRepository.save(user);
         }
 
+        // 3. Generate Token
         var userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())

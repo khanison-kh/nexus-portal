@@ -1,8 +1,8 @@
-package com.edt.model;
+package com.edt.model.entity;
 
 import java.util.List;
 
-import com.edt.model.entity.user.Student;
+
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Entity
 @Table(name = "student_groups")
-public class StudentGroup { //ENUM ?
+public class StudentGroup {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

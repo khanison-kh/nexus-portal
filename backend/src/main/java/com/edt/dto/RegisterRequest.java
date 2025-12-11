@@ -1,6 +1,6 @@
 package com.edt.dto;
 
-import com.edt.model.User.Role;
+import com.edt.model.entity.User.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

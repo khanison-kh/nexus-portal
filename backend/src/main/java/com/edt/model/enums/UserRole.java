@@ -5,5 +5,5 @@ public enum UserRole {
     TEACHER,
     ADMINISTRATOR,
     SECRETARY,
-    SCHEDULE_SUPERVISOR //Reponsable EDT
+    EDT_SUPERVISOR //Reponsable EDT
 }

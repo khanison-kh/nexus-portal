@@ -1,4 +1,4 @@
-package com.edt.model;
+package com.edt.model.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
