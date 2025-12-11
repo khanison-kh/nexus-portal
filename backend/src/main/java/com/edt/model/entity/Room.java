@@ -24,6 +24,6 @@ public class Room {
     private RoomType type;
 
     public enum RoomType {
-        AMPHI, TP, TD, IT
+        AMPHI, TP, TD
     }
 }

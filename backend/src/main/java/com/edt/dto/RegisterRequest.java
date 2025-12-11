@@ -1,6 +1,6 @@
 package com.edt.dto;
 
-import com.edt.model.entity.User.Role;
+import com.edt.model.enums.UserRole;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,5 +15,5 @@ public class RegisterRequest {
     private String lastName;
     private String email;
     private String password;
-    private Role role;
+    private UserRole role;
 }

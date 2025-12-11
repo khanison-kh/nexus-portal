@@ -3,7 +3,9 @@ package com.edt.controller;
 import com.edt.dto.AuthRequest;
 import com.edt.dto.AuthResponse;
 import com.edt.dto.RegisterRequest;
+
 import com.edt.model.entity.User;
+import com.edt.model.enums.UserRole;
 import com.edt.repository.UserRepository;
 import com.edt.repository.StudentRepository;
 import com.edt.repository.TeacherRepository;
@@ -27,6 +29,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final com.edt.repository.RoleRepository roleRepository;
 
     private final StudentRepository studentRepository;
     private final TeacherRepository teacherRepository;
@@ -37,15 +40,18 @@ public class AuthController {
         var user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(request.getRole());
         
-        if (request.getRole() == User.Role.STUDENT) {
+        var role = roleRepository.findByName(request.getRole())
+                .orElseThrow(() -> new RuntimeException("Role not found"));
+        user.getRoles().add(role);
+        
+        if (request.getRole() == UserRole.STUDENT) {
             var student = new com.edt.model.entity.Student();
             student.setFirstName(request.getFirstName());
             student.setLastName(request.getLastName());
             student.setUser(user);
             studentRepository.save(student);
-        } else if (request.getRole() == User.Role.TEACHER) {
+        } else if (request.getRole() == UserRole.TEACHER) {
             var teacher = new com.edt.model.entity.Teacher();
             teacher.setFirstName(request.getFirstName());
             teacher.setLastName(request.getLastName());
@@ -59,7 +65,9 @@ public class AuthController {
         var userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())
-                .roles(user.getRole().name())
+                .roles(user.getRoles().stream()
+                        .map(r -> r.getName().name())
+                        .toArray(String[]::new))
                 .build();
                 
         var jwtToken = jwtService.generateToken(userDetails);
@@ -80,7 +88,9 @@ public class AuthController {
         var userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())
-                .roles(user.getRole().name())
+                .roles(user.getRoles().stream()
+                        .map(r -> r.getName().name())
+                        .toArray(String[]::new))
                 .build();
                 
         var jwtToken = jwtService.generateToken(userDetails);
