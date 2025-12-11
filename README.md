@@ -1,11 +1,65 @@
-# BUT3 SAÉ - Emploi du temps
+# 📅 Gestion de l'Emploi du Temps
 
-Dépôt pour le module **Emploi du temps** de la SAÉ 2025-2026.
+Bienvenue sur le dépôt du module **Emploi du temps** de la SAÉ 2025-2026. Ce projet est une application web complète permettant la gestion et la consultation centralisée des emplois du temps universitaires.
 
-## Participants
+---
 
-- EL HABACHI Ilyas
-- TROTOBAS Quentin
-- BENCHERIF Yacine
-- KHEEREESANTIKUL Khanison
+## 👥 Participants
 
+- **EL HABACHI Ilyas**
+- **TROTOBAS Quentin**
+- **BENCHERIF Yacine**
+- **KHEEREESANTIKUL Khanison**
+
+---
+
+## 🛠️ Stack Technique
+
+- **Backend** : Spring Boot 3.4 (Java 21)
+- **Frontend** : Angular 19
+- **Base de données** : PostgreSQL 15
+- **Administration BDD** : pgAdmin 4
+- **Déploiement** : Docker & Docker Compose
+
+---
+
+## 🚀 Installation & Démarrage
+
+### Lancement
+
+Pour démarrer l'ensemble de la stack (Backend, Frontend, Base de données, pgAdmin), exécutez simplement :
+
+```bash
+docker-compose up --build -d
+```
+
+---
+
+## 🌐 Accès aux Services
+
+| Service | URL | Description |
+|---------|-----|-------------|
+| **Application Web** | [http://localhost:80](http://localhost:80) | Interface utilisateur (Frontend) |
+| **Backend API** | [http://localhost:8080](http://localhost:8080) | API REST Spring Boot |
+| **pgAdmin** | [http://localhost:5050](http://localhost:5050) | Interface d'administration BDD |
+
+---
+
+## 🗄️ Accès Base de Données (pgAdmin)
+
+Pour visualiser et gérer la base de données via pgAdmin :
+
+1. Accédez à [http://localhost:5050](http://localhost:5050).
+2. Connectez-vous avec les identifiants par défaut :
+   - **Email** : `admin@admin.com`
+   - **Mot de passe** : `admin`
+3. Ajoutez un nouveau serveur (**Add New Server**) :
+   - **Onglet General** : 
+     - `Name` : `Mon Projet`
+   - **Onglet Connection** :
+     - `Host name/address` : `db`
+     - `Username` : `admin`
+     - `Password` : `admin`
+4. Cliquez sur **Save**.
+
+---
