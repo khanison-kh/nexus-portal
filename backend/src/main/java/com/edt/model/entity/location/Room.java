@@ -1,10 +1,16 @@
-package com.edt.model.entity;
+package com.edt.model.entity.location;
 
-import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
@@ -18,12 +24,13 @@ public class Room {
     private Long id;
 
     private String name;
+
     private int capacity;
 
     @Enumerated(EnumType.STRING)
     private RoomType type;
 
     public enum RoomType {
-        AMPHI, TP, TD
+        STANDARD, COMPUTER, AMPHI, OTHER
     }
 }

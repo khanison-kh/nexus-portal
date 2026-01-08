@@ -1,6 +1,8 @@
-package com.edt.model.entity;
+package com.edt.model.entity.scheduling;
 
 import java.time.LocalDateTime;
+
+import com.edt.model.entity.academics.Teacher;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -33,7 +35,7 @@ public class Constraint {
     @Enumerated(EnumType.STRING)
     private ConstraintType type;
 
-    private int priority; // 1 (Low) to 5 (High)
+    private int priority; // 1 (preference), 2 (medium constraint), 3 (hard constraint)
 
     @ManyToOne
     @JoinColumn(name = "teacher_id")
