@@ -1,29 +1,24 @@
-package com.edt.model;
+package com.edt.model.entity;
 
+import com.edt.model.enums.UserRole;
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "rooms")
-public class Room {
+@Table(name = "roles")
+public class Role {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
-    private int capacity;
-
     @Enumerated(EnumType.STRING)
-    private RoomType type;
-
-    public enum RoomType {
-        AMPHI, TP, TD, IT
-    }
+    @Column(unique = true, nullable = false)
+    private UserRole name;
 }

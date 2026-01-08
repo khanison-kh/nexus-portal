@@ -10,6 +10,6 @@
 
 - **feat: \<description>** : pour le développement d'une nouvelle fonctionnalité
 - **fix: \<description>** : pour la correction de bugs
-- **test: \<description>** : pour l'ajoute/modification de tests
+- **test: \<description>** : pour l'ajout/modification de tests
 - **docs: \<description>** : pour la documentation
 - **chore: \<description>**: pour du nettoyage de fichiers inutiles, renommages, déplacements sans impact fonctionnel

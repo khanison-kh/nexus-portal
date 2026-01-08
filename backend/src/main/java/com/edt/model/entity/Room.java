@@ -1,4 +1,4 @@
-package com.edt.model;
+package com.edt.model.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -11,13 +11,19 @@ import lombok.Builder;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "subjects")
-public class Subject {
+@Table(name = "rooms")
+public class Room {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String name;
-    private String code;
-    private String color;
+    private int capacity;
+
+    @Enumerated(EnumType.STRING)
+    private RoomType type;
+
+    public enum RoomType {
+        AMPHI, TP, TD
+    }
 }

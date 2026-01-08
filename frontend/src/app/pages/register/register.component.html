@@ -1,0 +1,53 @@
+<div class="login-container">
+  <div class="header">
+    NEXUS Portal - EDT
+  </div>
+  
+  <div class="content-wrapper">
+    <div class="login-card">
+      <h2>Inscription</h2>
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <input 
+            type="email" 
+            [(ngModel)]="registerData.email" 
+            name="email" 
+            placeholder="Email..." 
+            class="form-control"
+            required>
+        </div>
+        
+        <div class="form-group">
+          <input 
+            type="password" 
+            [(ngModel)]="registerData.password" 
+            name="password" 
+            placeholder="Mot de passe..." 
+            class="form-control"
+            required>
+        </div>
+
+        <div class="form-group">
+          <input 
+            type="password" 
+            [(ngModel)]="registerData.confirmPassword" 
+            name="confirmPassword" 
+            placeholder="Confirmer le mot de passe..." 
+            class="form-control"
+            required>
+        </div>
+        
+        <button type="submit" class="btn-submit">S'inscrire</button>
+        
+        <div class="register-link">
+          <p>Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
