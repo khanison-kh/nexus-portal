@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@org.springframework.web.bind.annotation.CrossOrigin(origins = "http://localhost:4200")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
 public class AuthController {
 
     private final UserRepository userRepository;
@@ -53,15 +53,17 @@ public class AuthController {
         userRepository.save(user);
 
         // 3. Generate Token
+        var roles = user.getRoles().stream()
+                .map(r -> r.getName().name())
+                .collect(java.util.stream.Collectors.toList());
+                
         var userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())
-                .roles(user.getRoles().stream()
-                        .map(r -> r.getName().name())
-                        .toArray(String[]::new))
+                .roles(roles.toArray(String[]::new))
                 .build();
                 
-        var jwtToken = jwtService.generateToken(userDetails);
+        var jwtToken = jwtService.generateToken(java.util.Map.of("role", roles), userDetails);
         return ResponseEntity.ok(AuthResponse.builder().token(jwtToken).build());
     }
 
@@ -76,15 +78,17 @@ public class AuthController {
         var user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow();
         
+        var roles = user.getRoles().stream()
+                .map(r -> r.getName().name())
+                .collect(java.util.stream.Collectors.toList());
+        
         var userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())
-                .roles(user.getRoles().stream()
-                        .map(r -> r.getName().name())
-                        .toArray(String[]::new))
+                .roles(roles.toArray(String[]::new))
                 .build();
                 
-        var jwtToken = jwtService.generateToken(userDetails);
+        var jwtToken = jwtService.generateToken(java.util.Map.of("role", roles), userDetails);
         return ResponseEntity.ok(AuthResponse.builder().token(jwtToken).build());
     }
 }
