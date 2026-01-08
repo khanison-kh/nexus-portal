@@ -1,15 +1,42 @@
-import { Component, inject, input, OnInit, output } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Header } from '../header/header';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { PopupTicket } from '../popup-ticket/popup-ticket';
 
 @Component({
   selector: 'gestion-ticket',
   standalone: true,
   templateUrl: './gestion-ticket.html',
   styleUrls: ['./gestion-ticket.css'],
-  imports: [CommonModule, Header]
+  imports: [CommonModule, Header, MatDialogModule]
 })
-export class GestionTicket
-{
+export class GestionTicket {
 
+  constructor(private dialog: MatDialog) {}
+
+  openPopup(test: any) {
+    this.dialog.open(PopupTicket, {
+      width: '1000px',
+      height: '100vh',
+      position: {
+      right: '0',
+      top: '0'
+      },
+      panelClass: 'right-dialog',
+      data: {
+        title: 'Informations du ticket',
+        message: 'Voici le contenu de la popup.',
+        test: test
+      }
+    });
+  }
+
+  liste = [
+    {type: 'Modification créneau TD Algorithmique', date: '15/02/2025', ref:'#2025-048', status: 'En attente', creePar: 'Trotobas Quentin', dateRetour: '', motif: 'Le changement d\'horaire permet à l\'élève d\'avoir une après-midi de libre pour des activités extrascolaires importantes.'},
+    {type: 'Modification créneau TD Algorithmique', date: '10/02/2025', ref:'#2025-045', status: 'Refusé', creePar: 'Doe John', dateRetour: '12/02/2025', motif: 'Le créneau demandé entre en conflit avec un autre cours obligatoire pour l\'élève, rendant la modification impossible.'},
+    {type: 'Modification créneau TD Algorithmique', date: '05/02/2025', ref:'#2025-042', status: 'En attente', creePar: 'Smith Jane', dateRetour: '', motif: 'L\'élève a un rendez-vous médical important qui ne peut pas être reprogrammé, nécessitant un ajustement temporaire de son emploi du temps.'},
+    {type: 'Modification multiple créneau TD Algorithmique', date: '01/02/2025', ref:'#2025-039', status: 'Refusé', creePar: 'Brown Alice', dateRetour: '12/01/2025', motif: 'Les modifications demandées affecteraient négativement la dynamique de groupe et la progression pédagogique du TD, rendant leur acceptation impossible.'},
+    {type: 'Reservation d’une salle', date: '28/01/2025', ref:'#2025-035', status: 'Accepté', creePar: 'Johnson Bob', dateRetour: '30/01/2025', motif: 'La salle demandée est disponible et répond aux besoins spécifiques de l\'activité prévue par l\'élève.'},
+  ];
 }

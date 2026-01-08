@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { GestionTicket } from './gestionTicket/gestion-ticket';
+import { SideBar } from './side-bar/side-bar';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [GestionTicket, SideBar],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

@@ -4,57 +4,40 @@
 
 <body>
   <section class="gestion-ticket">
+
     <input type="text" placeholder="Rechercher..." class="search-bar" />
 
     <div class="infos">
-      <div class="info-total">
+      <button class="info-total">
         <p>3</p>
         <p>Total</p>
-      </div>
+      </button>
 
-      <div class="info-enAttente">
+      <button class="info-enAttente">
         <p>3</p>
         <p>En attente</p>
-      </div>
+      </button>
 
-      <div class="info-accepte">
+      <button class="info-accepte">
         <p>3</p>
         <p>Accepté</p>
-      </div>
+      </button>
 
-      <div class="info-Refuse">
+      <button class="info-Refuse">
         <p>3</p>
         <p>Refusés</p>
-      </div>
+      </button>
     </div>
 
     <div class="liste-tickets">
       <ul>
-        <li>
+        <li *ngFor="let item of liste" (click)="openPopup(item)">
           <div>
-            <p>Modification créneau TD Algorithmique</p>
-            <p>Créé le 15/02/2025 • Réf: #2025-048</p>
+            <p>{{ item.type }}</p>
+            <p>Créé le {{ item.date }} • Réf: {{ item.ref }}</p>
           </div>
           <div class="status">
-            <p>En attente</p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <p>Modification multiple créneau TD Algorithmique</p>
-            <p>Créé le 16/02/2025 • Réf: #2025-049</p>
-          </div>
-          <div class="status">
-            <p>accepté</p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <p>Reservation d’une salle</p>
-            <p>Créé le 17/02/2025 • Réf: #2025-050</p>
-          </div>
-          <div class="status">
-            <p>refusé</p>
+            <p>{{ item.status }}</p>
           </div>
         </li>
       </ul>
@@ -64,7 +47,7 @@
   <section class="filtres">
     <div>
       <p>Actions Rapides</p>
-      <button class="btn-icon">
+      <button class="add-ticket">
         <img src="icons8-add-96.png" alt="">
         Nouveau ticket
       </button>
