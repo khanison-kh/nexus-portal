@@ -1,0 +1,102 @@
+<header>
+  <app-header></app-header>
+</header>
+
+<body>
+  <section class="gestion-ticket">
+
+    <input type="text" placeholder="Rechercher..." class="search-bar" />
+
+    <div class="infos">
+      <button class="info-total">
+        <p>3</p>
+        <p>Total</p>
+      </button>
+
+      <button class="info-enAttente">
+        <p>3</p>
+        <p>En attente</p>
+      </button>
+
+      <button class="info-accepte">
+        <p>3</p>
+        <p>Accepté</p>
+      </button>
+
+      <button class="info-Refuse">
+        <p>3</p>
+        <p>Refusés</p>
+      </button>
+    </div>
+
+    <div class="liste-tickets">
+      <ul>
+        <li *ngFor="let item of liste" (click)="openPopup(item)">
+          <div>
+            <p>{{ item.type }}</p>
+            <p>Créé le {{ item.date }} • Réf: {{ item.ref }}</p>
+          </div>
+          <div class="status">
+            <p>{{ item.status }}</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="filtres">
+    <div>
+      <p>Actions Rapides</p>
+      <button class="add-ticket">
+        <img src="icons8-add-96.png" alt="">
+        Nouveau ticket
+      </button>
+    </div>
+
+    <div>
+      <p>Filtres</p>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="all">Tous</option>
+        <option value="pending">En attente</option>
+        <option value="accepted">Accepté</option>
+        <option value="refused">Refusé</option>
+      </select>
+
+      <label for="type">Type</label>
+      <select id="type" name="type">
+        <option value="all">Tous</option>
+        <option value="pending">En attente</option>
+        <option value="accepted">Accepté</option>
+        <option value="refused">Refusé</option>
+      </select>
+    </div>
+
+    <div>
+      <p>Activité récente</p>
+      <ul>
+        <li>
+          <img src="icons8-check-mark-button-96.png" alt="">
+          Ticket #2025-048 modifié
+        </li>
+
+        <li>
+          <img src="icons8-croix-marque-bouton-emoji-96.png" alt="">
+          Ticket #2025-049 accepté
+        </li>
+
+        <li>
+          <img src="icons8-créer-100.png" alt="">
+          Ticket #2025-050 refusé
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <p>Notifications</p>
+      <ul>
+        <li>le créneau de la demande #2025-046 n’est pas libre </li>
+      </ul>
+    </div>
+  </section>
+</body>
