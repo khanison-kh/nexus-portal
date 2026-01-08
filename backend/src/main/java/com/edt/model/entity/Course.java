@@ -1,4 +1,4 @@
-package com.edt.model;
+package com.edt.model.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "constraints")
-public class Constraint {
+@Table(name = "courses")
+public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -21,16 +21,19 @@ public class Constraint {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
 
-    @Enumerated(EnumType.STRING)
-    private ConstraintType type;
-
-    private int priority; // 1 (Low) to 5 (High)
+    @ManyToOne
+    @JoinColumn(name = "subject_id")
+    private Subject subject;
 
     @ManyToOne
     @JoinColumn(name = "teacher_id")
     private Teacher teacher;
 
-    public enum ConstraintType {
-        PREFERENCE, UNAVAILABILITY
-    }
+    @ManyToOne
+    @JoinColumn(name = "room_id")
+    private Room room;
+
+    @ManyToOne
+    @JoinColumn(name = "group_id")
+    private StudentGroup group;
 }

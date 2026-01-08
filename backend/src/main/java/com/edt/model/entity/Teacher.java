@@ -1,4 +1,4 @@
-package com.edt.model;
+package com.edt.model.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -15,7 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name = "teachers")
-public class Teacher extends User {
+public class Teacher extends Person {
     
     @OneToMany(mappedBy = "teacher", cascade = CascadeType.ALL)
     private List<Constraint> constraints;

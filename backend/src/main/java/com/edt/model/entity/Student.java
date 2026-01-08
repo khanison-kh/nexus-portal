@@ -1,4 +1,4 @@
-package com.edt.model;
+package com.edt.model.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -14,7 +14,7 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @Entity
 @Table(name = "students")
-public class Student extends User {
+public class Student extends Person {
     
     @ManyToOne
     @JoinColumn(name = "group_id")
