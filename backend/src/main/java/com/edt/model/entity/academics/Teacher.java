@@ -3,7 +3,7 @@ package com.edt.model.entity.academics;
 import java.util.List;
 
 import com.edt.model.entity.identity.Person;
-import com.edt.model.entity.scheduling.Constraint;
+import com.edt.model.entity.timetable.Constraint;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;

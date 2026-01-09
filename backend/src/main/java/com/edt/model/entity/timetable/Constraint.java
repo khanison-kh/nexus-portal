@@ -1,4 +1,4 @@
-package com.edt.model.entity.scheduling;
+package com.edt.model.entity.timetable;
 
 import java.time.LocalDateTime;
 

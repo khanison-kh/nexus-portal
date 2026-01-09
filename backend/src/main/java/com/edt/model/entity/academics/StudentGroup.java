@@ -1,5 +1,7 @@
 package com.edt.model.entity.academics;
 
+import com.edt.model.enums.StudentGroupCode;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -26,6 +28,6 @@ public class StudentGroup {
     @Column(unique = true, nullable = false, length = 64)
     private StudentGroupCode code;
 
-    @Column(nullable = false)
-    private String icsUrl; // URL to the ICS calendar for this student group
+    @Column(name = "ade_resource_id", nullable = false)
+    private Integer adeResourceId;
 }
