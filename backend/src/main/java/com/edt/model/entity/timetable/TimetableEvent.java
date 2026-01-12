@@ -6,7 +6,7 @@ import java.util.Set;
 
 import com.edt.model.entity.academics.StudentGroup;
 import com.edt.model.entity.academics.Teacher;
-import com.edt.model.entity.location.Room;
+import com.edt.model.entity.location.Location;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +16,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -41,9 +40,14 @@ public class TimetableEvent {
     /** Maps to SUMMARY field in ICS VEVENT (e.g., "S.A.01 SAE Dev avancé") */
     private String summary;
 
-    /** Extracted from DESCRIPTION field - can be null if no teacher assigned */
-    @ManyToOne
-    private Teacher teacher;
+    /** Extracted from DESCRIPTION field - multiple teachers can monitor an event (e.g., exams) */
+    @ManyToMany
+    @JoinTable(
+        name = "timetable_event_teachers",
+        joinColumns = @JoinColumn(name = "event_id"),
+        inverseJoinColumns = @JoinColumn(name = "teacher_id")
+    )
+    private Set<Teacher> teachers = new HashSet<>();
 
     /** Extracted from DESCRIPTION field - multiple groups can attend the same event */
     @ManyToMany
@@ -54,9 +58,14 @@ public class TimetableEvent {
     )
     private Set<StudentGroup> studentGroups = new HashSet<>();
 
-    /** Maps to LOCATION field in ICS VEVENT */
-    @ManyToOne
-    private Room room;
+    /** Maps to LOCATION field in ICS VEVENT - multiple rooms possible */
+    @ManyToMany
+    @JoinTable(
+        name = "timetable_event_locations",
+        joinColumns = @JoinColumn(name = "event_id"),
+        inverseJoinColumns = @JoinColumn(name = "location_id")
+    )
+    private Set<Location> locations = new HashSet<>();
 
     /** Maps to DTSTART field in ICS VEVENT */
     @Column(nullable = false)
