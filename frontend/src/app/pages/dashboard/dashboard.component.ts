@@ -2,20 +2,16 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
+import { AdminDashboardComponent } from '../admin-dashboard/admin-dashboard.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, AdminDashboardComponent],
   template: `
-    <div class="dashboard-container">
+    <div class="dashboard-container" *ngIf="userRole !== 'ADMINISTRATOR'">
       <h1>Bienvenue sur le NEXUS Portal</h1>
       <p>Vous êtes connecté en tant que <strong>{{ userRole }}</strong> !</p>
-      
-      <div *ngIf="userRole === 'ADMINISTRATOR'" class="role-section admin-section">
-        <h2>Panneau Administrateur</h2>
-        <p>Gérez les utilisateurs et les paramètres du système.</p>
-      </div>
 
       <div *ngIf="userRole === 'STUDENT'" class="role-section student-section">
         <h2>Espace Étudiant</h2>
@@ -29,6 +25,8 @@ import { Router } from '@angular/router';
 
       <button (click)="logout()" class="btn-logout">Se déconnecter</button>
     </div>
+
+    <app-admin-dashboard *ngIf="userRole === 'ADMINISTRATOR'"></app-admin-dashboard>
   `,
   styles: [`
     .dashboard-container {
@@ -47,7 +45,6 @@ import { Router } from '@angular/router';
       width: 80%;
       max-width: 600px;
     }
-    .admin-section { background-color: #f0f4ff; border: 1px solid #c7d2fe; color: #1e3a8a; }
     .student-section { background-color: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
     .teacher-section { background-color: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; }
     
