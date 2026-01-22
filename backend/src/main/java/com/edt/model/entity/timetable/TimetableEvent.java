@@ -10,6 +10,7 @@ import com.edt.model.entity.location.Location;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,6 +28,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @Entity
+@Table(name = "edt_events")
 @AllArgsConstructor
 public class TimetableEvent {
     @Id
@@ -43,7 +45,7 @@ public class TimetableEvent {
     /** Extracted from DESCRIPTION field - multiple teachers can monitor an event (e.g., exams) */
     @ManyToMany
     @JoinTable(
-        name = "timetable_event_teachers",
+        name = "edt_event_teachers",
         joinColumns = @JoinColumn(name = "event_id"),
         inverseJoinColumns = @JoinColumn(name = "teacher_id")
     )
@@ -52,7 +54,7 @@ public class TimetableEvent {
     /** Extracted from DESCRIPTION field - multiple groups can attend the same event */
     @ManyToMany
     @JoinTable(
-        name = "timetable_event_student_groups",
+        name = "edt_event_student_groups",
         joinColumns = @JoinColumn(name = "event_id"),
         inverseJoinColumns = @JoinColumn(name = "student_group_id")
     )
@@ -61,7 +63,7 @@ public class TimetableEvent {
     /** Maps to LOCATION field in ICS VEVENT - multiple rooms possible */
     @ManyToMany
     @JoinTable(
-        name = "timetable_event_locations",
+        name = "edt_event_locations",
         joinColumns = @JoinColumn(name = "event_id"),
         inverseJoinColumns = @JoinColumn(name = "location_id")
     )

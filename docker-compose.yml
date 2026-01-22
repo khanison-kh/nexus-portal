@@ -25,6 +25,8 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       - db
+    volumes:
+      - ./backend/src/main/resources:/app/src/main/resources
     networks:
       - edt-network
 

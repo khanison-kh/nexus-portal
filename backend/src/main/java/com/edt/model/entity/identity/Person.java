@@ -20,7 +20,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "person")
+@Table(name = "edt_person")
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Person {
     @Id
@@ -29,6 +29,9 @@ public abstract class Person {
 
     private String firstName;
     private String lastName;
+
+    @jakarta.persistence.Column(name = "ade_resource_id")
+    private Integer adeResourceId;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id", referencedColumnName = "id")

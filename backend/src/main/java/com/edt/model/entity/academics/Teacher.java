@@ -21,7 +21,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "teachers")
+@Table(name = "edt_teachers")
 public class Teacher extends Person {
 
     @OneToMany(mappedBy = "teacher", cascade = CascadeType.ALL)

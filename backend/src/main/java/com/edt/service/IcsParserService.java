@@ -110,7 +110,9 @@ public class IcsParserService {
         if (location == null || location.isBlank()) {
             return List.of();
         }
-        return List.of(location.split(","));
+        // Biweekly might leave escaped commas like "S21\,Amphi2"
+        String unescaped = location.replace("\\,", ",");
+        return List.of(unescaped.split(","));
     }
 
     /**
@@ -129,6 +131,8 @@ public class IcsParserService {
                 if (STUDENT_GROUP_ICS_PATTERN.matcher(trimmed).matches()) {
                     data.studentGroups.add(trimmed);
                 } else {
+                    // Everything else not ignored/group is considered a teacher
+                    // TODO: Improve this filter if non-teacher data leaks (like "Secrétariat")
                     data.teachers.add(trimmed);
                 }
             }
@@ -142,8 +146,10 @@ public class IcsParserService {
      */
     private boolean isIgnored(String line) {
         return line.isEmpty()
-                || line.matches("^\\d+$")
-                || line.startsWith("(Exporté");
+                || line.matches("^\\d+$") // Timestamps like 1755942377183
+                || line.startsWith("(Exporté")
+                || line.equalsIgnoreCase("Secrétariat-MH") 
+                || line.equalsIgnoreCase("Secrétariat");
     }
 
     /** Temporary mutable holder for description parsing */
