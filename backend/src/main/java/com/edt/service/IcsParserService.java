@@ -26,7 +26,7 @@ public class IcsParserService {
     /**
      * Regex that matches student group codes from ICS.
      * - G[1-5]... (G1S1, G2S3A,...)
-     * - BUT3... (BUT3 RA2A, BUT3DACS,...)
+     * - BUT3... (BUT3 RA2A, BUT3 DACS,...)
      * - ASPE... (ASPE, ASPE_A, ASPE_B,...)
      * - LP DevOps, LPESSIR
      */
