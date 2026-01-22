@@ -29,9 +29,31 @@ Bienvenue sur le dépôt du module **Emploi du temps** de la SAÉ 2025-2026. Ce 
 
 Pour démarrer l'ensemble de la stack (Backend, Frontend, Base de données, pgAdmin), exécutez simplement :
 
-```bash
 docker-compose up --build -d
 ```
+
+### Développement Local
+
+Si vous souhaitez lancer l'application sans utiliser Docker pour le Backend et le Frontend (recommandé pour le développement) :
+
+1. **Lancer uniquement la Base de Données :**
+   ```bash
+   docker-compose up -d db pgadmin
+   ```
+
+2. **Lancer le Backend :**
+   ```bash
+   cd backend
+   ./mvnw spring-boot:run
+   ```
+   *Les fichiers exportés (groups_ids.txt, etc.) apparaîtront dans `backend/src/main/resources`.*
+
+3. **Lancer le Frontend :**
+   ```bash
+   cd frontend
+   npm install
+   npm start
+   ```
 
 ---
 

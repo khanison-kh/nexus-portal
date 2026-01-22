@@ -18,6 +18,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.edt.dto.AuthRequest;
+import com.edt.dto.AuthResponse;
+import com.edt.dto.RegisterRequest;
+import com.edt.model.entity.identity.User;
+import com.edt.model.enums.UserRole;
+import com.edt.repository.StudentRepository;
+import com.edt.repository.TeacherRepository;
+import com.edt.repository.UserRepository;
+import com.edt.service.JwtService;
+
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
