@@ -1,0 +1,45 @@
+nav
+{
+  background-color: #11181D;
+  height: 100%;
+  min-height: 90px;
+}
+
+.title
+{
+  padding: 5px 15px 20px 15px;
+  border-bottom: 1px solid #888888;
+}
+
+.title h1
+{
+  color: white;
+  margin-bottom: 5px;
+  font-weight: bold;
+  font-size: 24px;
+}
+
+.title p
+{
+  color: #888888;
+  margin: 0px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.buttons
+{
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+}
+
+button
+{
+  all: unset;
+  text-align: start;
+  color: white;
+  height: 40px;
+  padding: 0px 25px;
+  cursor: pointer;
+}

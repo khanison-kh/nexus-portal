@@ -1,0 +1,14 @@
+main
+{
+  display: flex;
+  flex-direction: row;
+  background-color: #F9FAFB;
+
+}
+
+main :first-child
+{
+  width:20%;
+}
+
+

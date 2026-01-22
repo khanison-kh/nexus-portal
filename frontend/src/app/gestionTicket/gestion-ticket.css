@@ -1,0 +1,331 @@
+/* partie generale */
+p
+{
+  margin: 0;
+}
+
+ul
+{
+  padding: 0px 10px 0px 10px;
+  list-style-type: none;
+}
+
+body
+{
+  display: flex;
+  flex-direction: row;
+  column-gap: 25px;
+  padding: 0px 25px;
+  margin: 0;
+  margin-bottom: 25px;
+}
+
+/* partie gestion de ticket */
+.gestion-ticket
+{
+  width: 70%;
+}
+
+.gestion-ticket li
+{
+  min-height: 80px;
+  list-style-type: none;
+  border-radius: 25px;
+  padding: 5px;
+  margin-bottom: 5px;
+  background-color: #f0f0f080;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 30px 5px 30px;
+  cursor: pointer;
+}
+
+.search-bar
+{
+  width: 100%;
+  height: 45px;
+  margin-bottom: 20px;
+  border-radius: 25px;
+  border: 1px solid #AFAFAF;
+  padding: 5px 5px 5px 10px;
+  box-sizing: border-box;
+  font-size: 20px;
+}
+
+/* partie info des tickets */
+.infos
+{
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  justify-content: center;
+}
+
+.infos > *
+{
+  border: 1px solid #AFAFAF;
+  border-radius: 25px;
+  width: 100%;
+  height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+}
+
+.info-total
+{
+  background-color: #E5F3FF;
+}
+
+.info-total :first-child
+{
+  color: #0055C5;
+  font-weight: bold;
+  font-size: 32px;
+}
+
+.info-total :last-child
+{
+  font-size: 20px;
+}
+
+.info-enAttente
+{
+  background-color: white;
+}
+
+.info-enAttente :first-child
+{
+  color: #FFE374;
+  font-weight: bold;
+  font-size: 32px;
+}
+
+.info-enAttente :last-child
+{
+  font-size: 20px;
+}
+
+.info-accepte
+{
+  background-color: white;
+}
+
+.info-accepte :first-child
+{
+  color: #35C10F;
+  font-weight: bold;
+  font-size: 32px;
+}
+
+.info-accepte :last-child
+{
+  font-size: 20px;
+}
+
+.info-Refuse
+{
+  background-color: white;
+}
+
+.info-Refuse :first-child
+{
+  color: #C10F0F;
+  font-weight: bold;
+  font-size: 32px;
+}
+
+.info-Refuse :last-child
+{
+  font-size: 20px;
+}
+
+/* partie liste des tickets */
+.liste-tickets
+{
+  margin-top: 20px;
+  padding: 10px;
+  border: 1px solid #AFAFAF;
+  border-radius: 25px;
+  background-color: white;
+  box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+}
+
+.liste-tickets ul
+{
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+}
+
+.liste-tickets li div:first-child
+{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  row-gap: 5px;
+}
+
+.liste-tickets li > :first-child :first-child
+{
+  font-size: 24px;
+}
+
+.liste-tickets li > :first-child :last-child
+{
+  font-size: 20px;
+  font-weight: 300;
+}
+
+.status
+{
+  height: 25px;
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  background-color: #FFE374;
+  border-radius: 25px;
+  padding: 2px 5px 2px 5px;
+}
+
+.status p
+{
+  text-align: center;
+  font-size: 20px;
+}
+
+/* partie filtre */
+.filtres p
+{
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #AFAFAF;
+  display: flex;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.filtres
+{
+  display: flex;
+  flex-direction: column;
+  row-gap: 15px;
+  width: 30%;
+}
+
+.filtres > *
+{
+  border:1px solid #AFAFAF;
+  border-radius: 25px;
+  padding: 10px 30px 10px 30px;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+}
+
+.filtres > * > *
+{
+  width: 100%;
+}
+
+/* premiere partie des filtres */
+.filtres :first-child button
+{
+  background-color: #1E40AF;
+  color: white;
+  border-radius: 100px;
+  height:50px;
+  display: flex;
+  justify-content: start;
+  font-size: 20px;
+  align-items: center;
+  border: none;
+  cursor: pointer;
+}
+
+.filtres div:first-child button:active
+{
+  background-color: #6dacf380;
+}
+
+.filtres :first-child button img
+{
+  margin-right: 10px;
+  width: 40px;
+  height: 40px;
+}
+
+/* deuxieme partie des filtres */
+.filtres :nth-child(2) select:first-of-type
+{
+  margin-bottom: 15px;
+}
+
+.filtres :nth-child(2) select
+{
+  height: 35px;
+  border-radius: 25px;
+  border: 1px solid #AFAFAF;
+  padding-left: 10px;
+  cursor: pointer;
+}
+
+.filtres :nth-child(2) label
+{
+  margin-bottom: 5px;
+  padding-left: 5px;
+}
+
+.filtres :nth-child(2) label,select
+{
+  font-size: 20px;
+}
+
+/* troisieme partie des filtres */
+.filtres :nth-child(3) ul
+{
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+  margin-left: -10px;
+}
+
+.filtres :nth-child(3) ul li
+{
+  display: flex;
+  flex-direction: row;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.filtres :nth-child(3) ul li img
+{
+  background-color: #6dacf380;
+  border-radius: 50%;
+  padding: 5px;
+  width: 40px;
+  height: 40px;
+}
+
+.filtres :nth-child(3) li
+{
+  font-size: 20px;
+}
+
+/* derniere partie des filtres */
+.filtres :nth-child(4) li
+{
+  border: 1px solid #AFAFAF;
+  border-radius: 10px;
+  padding: 10px;
+  margin-left: -15px;
+  font-size: 20px;
+  box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+  cursor: pointer;
+}

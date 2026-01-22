@@ -1,5 +1,14 @@
 package com.edt.controller;
 
+import com.edt.dto.AuthRequest;
+import com.edt.dto.AuthResponse;
+import com.edt.dto.RegisterRequest;
+
+import com.edt.model.entity.User;
+import com.edt.model.enums.UserRole;
+import com.edt.repository.UserRepository;
+import com.edt.service.JwtService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
+@org.springframework.web.bind.annotation.CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
 public class AuthController {
 
     private final UserRepository userRepository;
@@ -32,46 +42,40 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final com.edt.repository.RoleRepository roleRepository;
 
-    private final StudentRepository studentRepository;
-    private final TeacherRepository teacherRepository;
+//    private final StudentRepository studentRepository;
+//    private final TeacherRepository teacherRepository;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
+        // 0. Check if user already exists
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            return ResponseEntity.status(409).body("Email already exists");
+        }
+
         // 1. Create User (Account)
         var user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-
-        var role = roleRepository.findByName(request.getRole())
-                .orElseThrow(() -> new RuntimeException("Role not found"));
+        
+        // Force STUDENT role
+        var role = roleRepository.findByName(UserRole.STUDENT)
+                .orElseThrow(() -> new RuntimeException("Role STUDENT not found"));
         user.getRoles().add(role);
-
-        if (request.getRole() == UserRole.STUDENT) {
-            var student = new com.edt.model.entity.academics.Student();
-            student.setFirstName(request.getFirstName());
-            student.setLastName(request.getLastName());
-            student.setUser(user);
-            studentRepository.save(student);
-        } else if (request.getRole() == UserRole.TEACHER) {
-            var teacher = new com.edt.model.entity.academics.Teacher();
-            teacher.setFirstName(request.getFirstName());
-            teacher.setLastName(request.getLastName());
-            teacher.setUser(user);
-            teacherRepository.save(teacher);
-        } else {
-            userRepository.save(user);
-        }
+        
+        userRepository.save(user);
 
         // 3. Generate Token
+        var roles = user.getRoles().stream()
+                .map(r -> r.getName().name())
+                .collect(java.util.stream.Collectors.toList());
+                
         var userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())
-                .roles(user.getRoles().stream()
-                        .map(r -> r.getName().name())
-                        .toArray(String[]::new))
+                .roles(roles.toArray(String[]::new))
                 .build();
-
-        var jwtToken = jwtService.generateToken(userDetails);
+                
+        var jwtToken = jwtService.generateToken(java.util.Map.of("role", roles), userDetails);
         return ResponseEntity.ok(AuthResponse.builder().token(jwtToken).build());
     }
 
@@ -85,16 +89,18 @@ public class AuthController {
         );
         var user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow();
-
+        
+        var roles = user.getRoles().stream()
+                .map(r -> r.getName().name())
+                .collect(java.util.stream.Collectors.toList());
+        
         var userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())
-                .roles(user.getRoles().stream()
-                        .map(r -> r.getName().name())
-                        .toArray(String[]::new))
+                .roles(roles.toArray(String[]::new))
                 .build();
-
-        var jwtToken = jwtService.generateToken(userDetails);
+                
+        var jwtToken = jwtService.generateToken(java.util.Map.of("role", roles), userDetails);
         return ResponseEntity.ok(AuthResponse.builder().token(jwtToken).build());
     }
 }
