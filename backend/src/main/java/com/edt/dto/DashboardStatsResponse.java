@@ -16,4 +16,9 @@ public class DashboardStatsResponse {
     private long totalTickets;
     private long modificationTickets;
     private long cancellationTickets;
+    private long totalRooms;
+    private double utilizationRateWeek;
+    private double utilizationRateMonth;
+    private double utilizationRateYear;
+    private java.util.Map<String, Long> userEvolution;
 }

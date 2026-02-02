@@ -1,0 +1,115 @@
+<div class="admin-layout">
+  <app-side-bar class="sidebar-wrapper"></app-side-bar>
+  
+  <div class="main-wrapper">
+    <app-header></app-header>
+    
+    <div class="content-area">
+      <div class="page-header">
+        <h1>Gestion des utilisateurs</h1>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <input type="text" placeholder="Rechercher un utilisateur..." [(ngModel)]="searchTerm" (input)="search()">
+        <span class="material-icons search-icon">search</span>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-row">
+        <div class="glass-card stat-item">
+            <div class="icon blue"><span class="material-icons">groups</span></div>
+            <div class="info">
+                <span class="value">{{ totalUsers }}</span>
+                <span class="label">Tous</span>
+            </div>
+        </div>
+        <div class="glass-card stat-item">
+            <div class="icon purple"><span class="material-icons">school</span></div>
+            <div class="info">
+                <span class="value">{{ totalStudents }}</span>
+                <span class="label">Étudiants</span>
+            </div>
+        </div>
+        <div class="glass-card stat-item">
+            <div class="icon orange"><span class="material-icons">cast_for_education</span></div>
+            <div class="info">
+                <span class="value">{{ totalTeachers }}</span>
+                <span class="label">Enseignants</span>
+            </div>
+        </div>
+        <div class="glass-card stat-item">
+            <div class="icon red"><span class="material-icons">person_outline</span></div>
+            <div class="info">
+                <span class="value">{{ totalVacataires }}</span>
+                <span class="label">Vacataires</span>
+            </div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <!-- User List (Left) -->
+        <div class="glass-card user-list-container">
+            <div class="list-header blue-header">
+                <span>Nom</span>
+                <span>Rôle</span>
+                <div class="fab-add">A</div>
+            </div>
+            
+            <div class="user-list">
+                <div class="user-row" *ngFor="let user of filteredUsers">
+                    <div class="user-identity">
+                        <div class="avatar-icon">
+                            <span class="material-icons" *ngIf="user.role === 'STUDENT'">face</span>
+                            <span class="material-icons" *ngIf="user.role === 'TEACHER'">cast_for_education</span>
+                            <span class="material-icons" *ngIf="user.role === 'ADMINISTRATOR'">admin_panel_settings</span>
+                        </div>
+                        <span class="fullname">{{ user.firstName }} {{ user.lastName }}</span>
+                    </div>
+                    <span class="role-badge" [class.student]="user.role === 'STUDENT'" [class.teacher]="user.role === 'TEACHER'">
+                        {{ getRoleLabel(user.role) }}
+                    </span>
+                </div>
+
+                <div class="empty-state" *ngIf="filteredUsers.length === 0">
+                    Aucun utilisateur trouvé.
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Panel (Right) -->
+        <div class="right-panel">
+            <div class="glass-card actions-card">
+                <h3>Actions rapides</h3>
+                <div class="action-buttons">
+                    <button class="btn-action"><span class="material-icons csv">description</span> exporter en PDF</button>
+                    <button class="btn-action"><span class="material-icons xls">table_view</span> exporter en EXCEL</button>
+                    <button class="btn-action"><span class="material-icons">file_present</span> exporter en CSV</button>
+                    <div class="divider"></div>
+                    <button class="btn-action import"><span class="material-icons">file_upload</span> Importer</button>
+                </div>
+            </div>
+
+            <div class="glass-card activity-card">
+                <h3>Activité récente</h3>
+                <ul class="activity-list">
+                    <li class="success">
+                        <span class="material-icons">check_box</span>
+                        <span>export de la liste utilisateurs en EXCEL</span>
+                    </li>
+                    <li class="success">
+                        <span class="material-icons">check_box</span>
+                        <span>export de la liste utilisateurs en PDF</span>
+                    </li>
+                    <li class="error">
+                        <span class="material-icons">cancel</span>
+                        <span>échec de l'export</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -8,6 +8,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'dashboard', component: DashboardComponent },
+  { path: 'users', loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) },
   { path: 'gestionTicket', component: GestionTicket },
   { path: '', redirectTo: '/login', pathMatch: 'full' }
 ];

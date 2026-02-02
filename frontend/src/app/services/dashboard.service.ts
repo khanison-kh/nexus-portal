@@ -9,6 +9,11 @@ export interface DashboardStats {
   totalTickets: number;
   modificationTickets: number;
   cancellationTickets: number;
+  userEvolution: { [key: string]: number };
+  totalRooms: number;
+  utilizationRateWeek: number;
+  utilizationRateMonth: number;
+  utilizationRateYear: number;
 }
 
 @Injectable({

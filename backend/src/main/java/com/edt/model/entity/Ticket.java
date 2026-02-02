@@ -45,7 +45,14 @@ public class Ticket {
     @JoinColumn(name = "course_id")
     private Course course;
 
+    @Enumerated(EnumType.STRING)
+    private TicketType type;
+
     public enum TicketStatus {
         PENDING, APPROVED, REJECTED, ARCHIVED
+    }
+
+    public enum TicketType {
+        MODIFICATION, CANCELLATION, OTHER
     }
 }
