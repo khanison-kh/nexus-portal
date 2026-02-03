@@ -1,6 +1,10 @@
 package com.edt.config;
 
 import com.edt.model.entity.identity.Role;
+<<<<<<< HEAD
+=======
+import com.edt.model.entity.identity.User;
+>>>>>>> feature/ConnexionPage
 import com.edt.model.enums.UserRole;
 import com.edt.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +46,11 @@ public class DataInitializer {
             var role = roleRepository.findByName(roleName)
                     .orElseThrow(() -> new RuntimeException("Role not found: " + roleName));
             
+<<<<<<< HEAD
             var user = com.edt.model.entity.identity.User.builder()
+=======
+            var user = User.builder()
+>>>>>>> feature/ConnexionPage
                     .email(email)
                     .password(passwordEncoder.encode(password))
                     .build();

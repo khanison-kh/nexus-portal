@@ -3,7 +3,10 @@ package com.edt.controller;
 import com.edt.dto.AuthRequest;
 import com.edt.dto.AuthResponse;
 import com.edt.dto.RegisterRequest;
+<<<<<<< HEAD
 
+=======
+>>>>>>> feature/ConnexionPage
 import com.edt.model.entity.identity.User;
 import com.edt.model.enums.UserRole;
 import com.edt.repository.UserRepository;
@@ -18,8 +21,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+<<<<<<< HEAD
 import lombok.RequiredArgsConstructor;
 
+=======
+>>>>>>> feature/ConnexionPage
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
