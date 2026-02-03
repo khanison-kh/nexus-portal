@@ -44,8 +44,9 @@ Si vous souhaitez lancer l'application sans utiliser Docker pour le Backend et l
 2. **Lancer le Backend :**
    ```bash
    cd backend
-   ./mvnw spring-boot:run
+   ./run.sh
    ```
+   > **Note importante** : Le script `./run.sh` est requis pour forcer l'entiercement de Java 21 et éviter les incompatibilités avec Lombok sur les systèmes utilisant Java 24 par défaut.
    *Les fichiers exportés (groups_ids.txt, etc.) apparaîtront dans `backend/src/main/resources`.*
 
 3. **Lancer le Frontend :**
