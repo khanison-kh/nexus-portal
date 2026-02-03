@@ -44,8 +44,21 @@ Si vous souhaitez lancer l'application sans utiliser Docker pour le Backend et l
 2. **Lancer le Backend :**
    ```bash
    cd backend
-   ./mvnw spring-boot:run
    ```
+   
+   **Sur macOS / Linux :**
+   ```bash
+   ./run.sh
+   ```
+   
+   **Sur Windows :**
+   Double-cliquez sur `run.bat` ou lancez :
+   ```cmd
+   run.bat
+   ```
+   
+   > **Note importante** : Ces scripts sont fournis pour s'assurer que vous utilisez **Java 21**. Si vous utilisez `mvnw` directement avec une autre version de Java (ex: Java 24), vous aurez des erreurs de compilation (Lombok).
+   
    *Les fichiers exportés (groups_ids.txt, etc.) apparaîtront dans `backend/src/main/resources`.*
 
 3. **Lancer le Frontend :**

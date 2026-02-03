@@ -1,68 +1,84 @@
-section {
+header {
   display: flex;
-  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 0 2rem;
   height: 64px;
-  background-color: white;
-  padding: 0 24px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0; /* Slate 200 */
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  font-family: 'Inter', sans-serif;
 }
 
-section > :first-child h1 {
-  font-size: 20px;
+.page-title h1 {
+  font-size: 1.25rem;
   font-weight: 600;
+  color: #0f172a; /* Slate 900 - Primary Theme */
   margin: 0;
-  color: #111827;
 }
 
-.utilisateur {
+.user-profile {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 1.5rem;
 }
 
-.utilisateur > :first-child {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+.user-info {
+  text-align: right;
+  line-height: 1.2;
 }
 
-.utilisateur > :first-child p {
+.user-name {
+  font-weight: 600;
+  color: #0f172a; /* Slate 900 */
   margin: 0;
-  font-size: 13px;
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+.user-role {
+  color: #64748b; /* Slate 500 */
+  margin: 0;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.utilisateur > :first-child :last-child {
-  color: #6b7280;
-  font-weight: 400;
-}
-
-.utilisateur > :last-child {
+.user-actions {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 1rem;
 }
 
-.user {
-  width: 36px;
-  height: 36px;
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
   border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
 }
 
-.exit {
-  width: 18px;
-  height: 18px;
+.icon-btn {
+  background: none;
+  border: none;
   cursor: pointer;
-  opacity: 0.7;
-  transition: opacity 0.2s ease;
+  padding: 8px;
+  border-radius: 8px;
+  color: #94a3b8;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.exit:hover {
-  opacity: 1;
+.logout-icon:hover {
+  background-color: #fee2e2; /* Red 100 */
+  color: #ef4444; /* Red 500 */
 }

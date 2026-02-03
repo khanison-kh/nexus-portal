@@ -66,4 +66,15 @@ export class AuthService {
           return null;
       }
   }
+
+  getUserName(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+        const decoded: any = jwtDecode(token);
+        return decoded.sub || null; // 'sub' usually holds the username/email
+    } catch (e) {
+        return null;
+    }
+  }
 }

@@ -4,8 +4,8 @@
     <p>Emploi du temps</p>
   </div>
   <div class="buttons">
-    <button>Acceuil</button>
-    <button>Tickets</button>
-    <button>Notifications</button>
+    <button *ngFor="let item of menuItems" [routerLink]="item.link" routerLinkActive="active">
+      {{ item.label }}
+    </button>
   </div>
 </nav>
