@@ -1,45 +1,49 @@
-nav
-{
-  background-color: #11181D;
-  height: 100%;
-  min-height: 90px;
+nav {
+  background-color: #11181d;
+  height: 100vh;
+  width: 220px;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.title
-{
-  padding: 5px 15px 20px 15px;
+.title {
+  padding: 20px 15px;
   border-bottom: 1px solid #888888;
 }
 
-.title h1
-{
+.title h1 {
   color: white;
-  margin-bottom: 5px;
+  margin: 0 0 5px 0;
   font-weight: bold;
-  font-size: 24px;
+  font-size: 20px;
 }
 
-.title p
-{
+.title p {
   color: #888888;
-  margin: 0px;
-  font-weight: bold;
-  font-size: 14px;
+  margin: 0;
+  font-weight: 500;
+  font-size: 13px;
 }
 
-.buttons
-{
+.buttons {
   display: flex;
   flex-direction: column;
   margin-top: 20px;
+  gap: 4px;
 }
 
-button
-{
+button {
   all: unset;
   text-align: start;
   color: white;
   height: 40px;
-  padding: 0px 25px;
+  padding: 0 25px;
   cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
 }

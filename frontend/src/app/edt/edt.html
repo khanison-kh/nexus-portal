@@ -1,0 +1,54 @@
+<div class="timetable-container">
+  <div class="timetable-header">
+    <div class="header-left">
+      <h2>Emploi du temps</h2>
+      <div class="group-selector">
+        <label for="group">Groupe :</label>
+        <select id="group" [(ngModel)]="selectedGroup">
+          @for (group of studentGroups; track group.id) {
+            <option [value]="group.id">{{ group.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="week-nav">
+      <button class="nav-btn">←</button>
+      <span class="current-week">Semaine du 2 Février 2026</span>
+      <button class="nav-btn">→</button>
+    </div>
+  </div>
+
+  <div class="timetable">
+    <div class="time-column">
+      <div class="header-cell"></div>
+      @for (hour of hours; track hour) {
+        <div class="time-slot">{{ hour }}:00</div>
+      }
+    </div>
+
+    @for (day of days; track day; let i = $index) {
+      <div class="day-column">
+        <div class="header-cell day-header">{{ day }}</div>
+        <div class="day-content">
+          @for (hour of hours; track hour) {
+            <div class="hour-line"></div>
+          }
+          @for (event of getEventsForDay(i); track event.id) {
+            <div
+              class="event"
+              [style.top.px]="getEventTop(event)"
+              [style.height.px]="getEventHeight(event)"
+              [style.background-color]="getEventColor(event)"
+            >
+              <div class="event-title">{{ event.summary }}</div>
+              <div class="event-details">
+                <span>{{ event.locations.join(', ') }}</span>
+                <span>{{ event.teachers.join(', ') }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

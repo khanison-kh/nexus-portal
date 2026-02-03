@@ -1,1 +1,13 @@
-<router-outlet />
+<div class="app-container">
+  @if (showHeaderAndSidebar) {
+    <app-side-bar class="sidebar" />
+  }
+  <div class="main-area">
+    @if (showHeaderAndSidebar) {
+      <app-header class="header" />
+    }
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

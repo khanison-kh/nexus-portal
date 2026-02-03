@@ -1,14 +1,27 @@
-main
-{
+.app-container {
   display: flex;
-  flex-direction: row;
-  background-color: #F9FAFB;
-
+  min-height: 100vh;
+  background-color: #f9fafb;
 }
 
-main :first-child
-{
-  width:20%;
+.sidebar {
+  flex-shrink: 0;
+  width: 220px;
 }
 
+.main-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
 
+.header {
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
