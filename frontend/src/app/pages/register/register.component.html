@@ -1,53 +1,70 @@
-<div class="login-container">
-  <div class="header">
-    NEXUS Portal - EDT
+<div class="login-wrapper">
+  <div class="login-visual-side">
+    <div class="visual-overlay"></div>
+    <div class="visual-content">
+      <h2>NEXUS Portal</h2>
+      <p>Rejoignez la communauté universitaire.</p>
+    </div>
   </div>
-  
-  <div class="content-wrapper">
-    <div class="login-card">
-      <h2>Inscription</h2>
 
-      <div *ngIf="errorMessage" class="error-message">
-        {{ errorMessage }}
+  <div class="login-form-side">
+    <div class="form-container">
+      <div class="form-header">
+        <h2>Inscription</h2>
+        <p>Créez votre compte étudiant</p>
       </div>
-      
-      <form (ngSubmit)="onSubmit()">
+
+      <div *ngIf="errorMessage" class="error-alert">
+        <span class="icon">⚠️</span> {{ errorMessage }}
+      </div>
+
+      <form (ngSubmit)="onSubmit()" class="login-form">
         <div class="form-group">
+          <label for="email">Email universitaire</label>
           <input 
             type="email" 
+            id="email"
             [(ngModel)]="registerData.email" 
             name="email" 
-            placeholder="Email..." 
-            class="form-control"
-            required>
-        </div>
-        
-        <div class="form-group">
-          <input 
-            type="password" 
-            [(ngModel)]="registerData.password" 
-            name="password" 
-            placeholder="Mot de passe..." 
-            class="form-control"
-            required>
+            placeholder="étudiant@univ.fr" 
+            required
+            class="form-input"
+          >
         </div>
 
         <div class="form-group">
+          <label for="password">Mot de passe</label>
           <input 
             type="password" 
+            id="password"
+            [(ngModel)]="registerData.password" 
+            name="password" 
+            placeholder="••••••••" 
+            required
+            class="form-input"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmer le mot de passe</label>
+          <input 
+            type="password" 
+            id="confirmPassword"
             [(ngModel)]="registerData.confirmPassword" 
             name="confirmPassword" 
-            placeholder="Confirmer le mot de passe..." 
-            class="form-control"
-            required>
+            placeholder="••••••••" 
+            required
+            class="form-input"
+          >
         </div>
-        
+
         <button type="submit" class="btn-submit">S'inscrire</button>
-        
-        <div class="register-link">
-          <p>Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
-        </div>
       </form>
+
+      <div class="form-footer">
+        <p>Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+        <a routerLink="/" class="back-link">← Retour à l'accueil</a>
+      </div>
     </div>
   </div>
 </div>
