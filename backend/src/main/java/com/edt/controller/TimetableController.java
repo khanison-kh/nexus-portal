@@ -1,0 +1,35 @@
+package com.edt.controller;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.edt.dto.TimetableEventDto;
+import com.edt.model.enums.StudentGroupCode;
+import com.edt.service.TimetableEventService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/test/timetable")
+@RequiredArgsConstructor
+@CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
+public class TimetableController {
+
+    private final TimetableEventService timetableEventService;
+
+    @GetMapping
+    public ResponseEntity<List<TimetableEventDto>> getTimetableForGroupAndWeek(
+        @RequestParam StudentGroupCode groupCode,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart
+    ) {
+        return ResponseEntity.ok(timetableEventService.getEventsForGroupAndWeek(groupCode, weekStart));
+    }
+}

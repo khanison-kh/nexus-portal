@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { StudentGroupDto, StudentGroupService } from '../services/student-group.service';
+import { TimetableEventDto, TimetableService } from '../services/timetable.service';
 
 export interface TimetableEvent {
   id: number;
@@ -10,11 +13,8 @@ export interface TimetableEvent {
   locations: string[];
   startAt: string; // ISO date string
   endAt: string; // ISO date string
-}
-
-export interface StudentGroup {
-  id: string;
-  name: string;
+  overlapIndex?: number;
+  overlapCount?: number;
 }
 
 @Component({
@@ -23,95 +23,306 @@ export interface StudentGroup {
   templateUrl: './edt.html',
   styleUrl: './edt.css',
 })
-export class Edt {
-  readonly days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+export class Edt implements OnInit {
+  private readonly studentGroupService = inject(StudentGroupService);
+  private readonly timetableService = inject(TimetableService);
+
+  readonly days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
   readonly hours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
   readonly colors = ['#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444', '#06B6D4'];
 
-  studentGroups: StudentGroup[] = [
-    { id: 'BUT3-A1', name: 'BUT3 - Groupe A1' },
-    { id: 'BUT3-A2', name: 'BUT3 - Groupe A2' },
-    { id: 'BUT3-B1', name: 'BUT3 - Groupe B1' },
-    { id: 'BUT3-B2', name: 'BUT3 - Groupe B2' },
-  ];
+  // Use signals for reactive state management (Angular 20 best practice)
+  studentGroups = signal<StudentGroupDto[]>([]);
+  isLoading = signal<boolean>(false);
+  error = signal<string | null>(null);
+  timetableLoading = signal<boolean>(false);
+  timetableError = signal<string | null>(null);
+  dropdownOpen = signal<boolean>(false);
+  expandedYears = signal<Set<string>>(new Set(['1ère année']));
+  selectedGroups = signal<Set<string>>(new Set());
+  currentWeekStart = signal<Date>(this.getWeekStart(new Date()));
 
-  selectedGroup = 'BUT3-A1';
+  studentGroupCodes = signal<string[]>([]);
 
-  // Sample data matching backend structure
-  events: TimetableEvent[] = [
-    {
-      id: 1,
-      icsUid: 'event-1',
-      summary: 'Développement Web',
-      teachers: ['M. Dupont'],
-      studentGroups: ['BUT3-A1'],
-      locations: ['Salle A101'],
-      startAt: '2026-02-02T08:00:00Z',
-      endAt: '2026-02-02T10:00:00Z',
-    },
-    {
-      id: 2,
-      icsUid: 'event-2',
-      summary: 'Base de données',
-      teachers: ['Mme. Martin'],
-      studentGroups: ['BUT3-A1'],
-      locations: ['Salle B203'],
-      startAt: '2026-02-02T14:00:00Z',
-      endAt: '2026-02-02T16:00:00Z',
-    },
-    {
-      id: 3,
-      icsUid: 'event-3',
-      summary: 'Algorithmique',
-      teachers: ['M. Bernard'],
-      studentGroups: ['BUT3-A1'],
-      locations: ['Salle C105'],
-      startAt: '2026-02-03T10:00:00Z',
-      endAt: '2026-02-03T12:00:00Z',
-    },
-    {
-      id: 4,
-      icsUid: 'event-4',
-      summary: 'Projet tuteuré',
-      teachers: ['Mme. Leroy'],
-      studentGroups: ['BUT3-A1'],
-      locations: ['Salle D301'],
-      startAt: '2026-02-04T09:00:00Z',
-      endAt: '2026-02-04T11:00:00Z',
-    },
-    {
-      id: 5,
-      icsUid: 'event-5',
-      summary: 'Anglais',
-      teachers: ['M. Smith'],
-      studentGroups: ['BUT3-A1'],
-      locations: ['Salle A102'],
-      startAt: '2026-02-05T08:00:00Z',
-      endAt: '2026-02-05T10:00:00Z',
-    },
-    {
-      id: 6,
-      icsUid: 'event-6',
-      summary: 'Réseaux',
-      teachers: ['M. Moreau'],
-      studentGroups: ['BUT3-A1'],
-      locations: ['Salle B201'],
-      startAt: '2026-02-06T14:00:00Z',
-      endAt: '2026-02-06T16:00:00Z',
-    },
-  ];
+  ngOnInit(): void {
+    this.loadStudentGroups();
+  }
 
-  getEventsForDay(dayIndex: number): TimetableEvent[] {
-    return this.events.filter((event) => {
-      const eventDay = new Date(event.startAt).getDay();
-      // Convert JS day (0=Sun, 1=Mon...) to our index (0=Mon, 1=Tue...)
-      return eventDay === dayIndex + 1;
+  /**
+   * Fetches all student groups from the backend on component initialization.
+   */
+  private loadStudentGroups(): void {
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    this.studentGroupService.getAllStudentGroups().subscribe({
+      next: (groups) => {
+        this.studentGroups.set(groups);
+        console.log(
+          'Student group codes:',
+          groups.map((group) => group.code),
+        );
+        if (groups.length > 0) {
+          this.studentGroupCodes.set(groups.map((group) => group.code));
+          const firstCode = groups[0].code;
+          this.selectedGroups.set(new Set([firstCode]));
+          this.loadTimetableForSelectedGroups();
+        } else {
+          this.studentGroupCodes.set([]);
+          this.selectedGroups.set(new Set());
+          this.events = [];
+        }
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading student groups:', err);
+        this.error.set('Failed to load student groups');
+        this.studentGroupCodes.set([]);
+        this.selectedGroups.set(new Set());
+        this.events = [];
+        this.isLoading.set(false);
+      },
     });
   }
 
+  toggleDropdown(): void {
+    this.dropdownOpen.set(!this.dropdownOpen());
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.dropdown')) {
+      this.dropdownOpen.set(false);
+    }
+  }
+
+  toggleYear(year: string): void {
+    const expanded = new Set(this.expandedYears());
+    if (expanded.has(year)) {
+      expanded.delete(year);
+    } else {
+      expanded.add(year);
+    }
+    this.expandedYears.set(expanded);
+  }
+
+  isYearExpanded(year: string): boolean {
+    return this.expandedYears().has(year);
+  }
+
+  isGroupSelected(code: string): boolean {
+    return this.selectedGroups().has(code);
+  }
+
+  isBaseSelected(children: string[]): boolean {
+    return children.every((code) => this.selectedGroups().has(code));
+  }
+
+  toggleGroup(code: string): void {
+    const selected = new Set(this.selectedGroups());
+    if (selected.has(code)) {
+      selected.delete(code);
+    } else {
+      selected.add(code);
+    }
+    this.selectedGroups.set(selected);
+    this.loadTimetableForSelectedGroups();
+  }
+
+  toggleBaseGroup(children: string[]): void {
+    const selected = new Set(this.selectedGroups());
+    const allSelected = children.every((code) => selected.has(code));
+    children.forEach((code) => {
+      if (allSelected) {
+        selected.delete(code);
+      } else {
+        selected.add(code);
+      }
+    });
+    this.selectedGroups.set(selected);
+    this.loadTimetableForSelectedGroups();
+  }
+
+  clearSelectedGroups(): void {
+    this.selectedGroups.set(new Set());
+    this.events = [];
+  }
+
+  removeSelectedGroup(code: string): void {
+    const selected = new Set(this.selectedGroups());
+    selected.delete(code);
+    this.selectedGroups.set(selected);
+    this.loadTimetableForSelectedGroups();
+  }
+
+  getSelectedGroupsList(): string[] {
+    return Array.from(this.selectedGroups()).sort();
+  }
+
+  changeWeek(offset: number): void {
+    const current = new Date(this.currentWeekStart());
+    current.setDate(current.getDate() + offset * 7);
+    this.currentWeekStart.set(this.getWeekStart(current));
+    this.loadTimetableForSelectedGroups();
+  }
+
+  getWeekLabel(): string {
+    const formatter = new Intl.DateTimeFormat('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    return `Semaine du ${formatter.format(this.currentWeekStart())}`;
+  }
+
+  private getWeekStart(date: Date): Date {
+    const base = new Date(date);
+    const day = base.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    base.setDate(base.getDate() + diff);
+    base.setHours(0, 0, 0, 0);
+    return base;
+  }
+
+  private formatWeekStart(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private loadTimetableForSelectedGroups(): void {
+    const selected = Array.from(this.selectedGroups());
+    if (selected.length === 0 || this.isLoading() || this.error()) {
+      this.events = [];
+      return;
+    }
+
+    this.timetableLoading.set(true);
+    this.timetableError.set(null);
+
+    const weekStart = this.formatWeekStart(this.currentWeekStart());
+    const requests = selected.map((code) =>
+      this.timetableService.getTimetableForGroupWeek(code, weekStart),
+    );
+
+    forkJoin(requests).subscribe({
+      next: (groupsEvents) => {
+        const combined = groupsEvents.flat();
+        this.events = this.mergeEvents(combined);
+        this.timetableLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading timetable:', err);
+        this.timetableError.set('Failed to load timetable');
+        this.events = [];
+        this.timetableLoading.set(false);
+      },
+    });
+  }
+
+  private mergeEvents(events: TimetableEventDto[]): TimetableEvent[] {
+    const map = new Map<string, TimetableEvent>();
+    events.forEach((event) => {
+      const key = event.icsUid ?? String(event.id);
+      if (!map.has(key)) {
+        map.set(key, {
+          id: event.id,
+          icsUid: event.icsUid ?? String(event.id),
+          summary: event.summary,
+          teachers: event.teachers,
+          studentGroups: event.studentGroups,
+          locations: event.locations,
+          startAt: event.startAt,
+          endAt: event.endAt,
+        });
+      }
+    });
+
+    return Array.from(map.values()).sort(
+      (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
+    );
+  }
+
+  getYearGroups(): { label: string; groups: { label: string; children: string[] }[] }[] {
+    const codes = this.studentGroupCodes();
+    if (this.isLoading() || this.error() || codes.length === 0) {
+      return [];
+    }
+    const yearBuckets = new Map<string, string[]>();
+
+    const getYearLabel = (code: string): string => {
+      if (code.startsWith('BUT3') || code.startsWith('LP')) return '3ème année';
+      if (code.includes('S1') || code.includes('S2')) return '1ère année';
+      if (code.includes('S3') || code.includes('S4')) return '2ème année';
+      return 'Autres';
+    };
+
+    codes.forEach((code) => {
+      const year = getYearLabel(code);
+      if (!yearBuckets.has(year)) {
+        yearBuckets.set(year, []);
+      }
+      yearBuckets.get(year)!.push(code);
+    });
+
+    const toGroupItems = (yearCodes: string[]) => {
+      const baseMap = new Map<string, string[]>();
+      const singles: string[] = [];
+
+      yearCodes.forEach((code) => {
+        const match = code.match(/^(.*?)([AB])$/);
+        if (match) {
+          const base = match[1];
+          if (!baseMap.has(base)) baseMap.set(base, []);
+          baseMap.get(base)!.push(code);
+        } else {
+          singles.push(code);
+        }
+      });
+
+      const groups: { label: string; children: string[] }[] = [];
+
+      baseMap.forEach((children, base) => {
+        if (children.length >= 2) {
+          groups.push({ label: base, children: children.sort() });
+        } else {
+          singles.push(children[0]);
+        }
+      });
+
+      singles.sort().forEach((code) => {
+        groups.push({ label: code, children: [code] });
+      });
+
+      return groups;
+    };
+
+    const order = ['1ère année', '2ème année', '3ème année', 'Autres'];
+    return order
+      .filter((label) => yearBuckets.has(label))
+      .map((label) => ({
+        label,
+        groups: toGroupItems(yearBuckets.get(label)!.sort()),
+      }));
+  }
+
+  events: TimetableEvent[] = [];
+
+  getEventsForDay(dayIndex: number): TimetableEvent[] {
+    const dayEvents = this.events.filter((event) => {
+      const eventDay = this.getParisDateParts(event.startAt).dayOfWeek;
+      // Convert day (1=Mon..7=Sun) to our index (0=Mon..4=Fri)
+      return eventDay === dayIndex + 1;
+    });
+    return this.layoutOverlaps(dayEvents);
+  }
+
   getEventTop(event: TimetableEvent): number {
-    const startHour = new Date(event.startAt).getUTCHours();
-    const startMinutes = new Date(event.startAt).getUTCMinutes();
+    const parts = this.getParisDateParts(event.startAt);
+    const startHour = parts.hour;
+    const startMinutes = parts.minute;
     return (startHour - 8) * 60 + startMinutes + 2;
   }
 
@@ -121,7 +332,91 @@ export class Edt {
     return (end - start) / (1000 * 60) - 4; // Duration in minutes
   }
 
+  getEventLeft(event: TimetableEvent): string {
+    const index = event.overlapIndex ?? 0;
+    const count = Math.max(event.overlapCount ?? 1, 1);
+    const percent = (100 / count) * index;
+    return `calc(${percent}% + 4px)`;
+  }
+
+  getEventWidth(event: TimetableEvent): string {
+    const count = Math.max(event.overlapCount ?? 1, 1);
+    const percent = 100 / count;
+    return `calc(${percent}% - 8px)`;
+  }
+
   getEventColor(event: TimetableEvent): string {
     return this.colors[event.id % this.colors.length];
+  }
+
+  private getParisDateParts(isoDate: string): { dayOfWeek: number; hour: number; minute: number } {
+    const formatter = new Intl.DateTimeFormat('fr-FR', {
+      timeZone: 'Europe/Paris',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    const parts = formatter.formatToParts(new Date(isoDate));
+    const dayPart = parts.find((p) => p.type === 'weekday')?.value ?? '';
+    const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0);
+    const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+    const dayOfWeek = this.mapFrenchWeekday(dayPart);
+    return { dayOfWeek, hour, minute };
+  }
+
+  private mapFrenchWeekday(value: string): number {
+    const key = value.toLowerCase();
+    if (key.startsWith('lun')) return 1;
+    if (key.startsWith('mar')) return 2;
+    if (key.startsWith('mer')) return 3;
+    if (key.startsWith('jeu')) return 4;
+    if (key.startsWith('ven')) return 5;
+    if (key.startsWith('sam')) return 6;
+    if (key.startsWith('dim')) return 7;
+    return 1;
+  }
+
+  private layoutOverlaps(events: TimetableEvent[]): TimetableEvent[] {
+    const sorted = [...events].sort(
+      (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
+    );
+
+    type Active = { event: TimetableEvent; end: number; column: number };
+    let active: Active[] = [];
+    let cluster: TimetableEvent[] = [];
+    let maxColumns = 0;
+
+    const finalizeCluster = () => {
+      if (cluster.length === 0) return;
+      cluster.forEach((ev) => {
+        ev.overlapCount = Math.max(maxColumns, 1);
+      });
+      cluster = [];
+      maxColumns = 0;
+    };
+
+    for (const event of sorted) {
+      const start = new Date(event.startAt).getTime();
+      active = active.filter((item) => item.end > start);
+
+      if (active.length === 0) {
+        finalizeCluster();
+      }
+
+      const used = new Set(active.map((item) => item.column));
+      let column = 0;
+      while (used.has(column)) column += 1;
+
+      event.overlapIndex = column;
+      const end = new Date(event.endAt).getTime();
+      active.push({ event, end, column });
+
+      cluster.push(event);
+      maxColumns = Math.max(maxColumns, active.length);
+    }
+
+    finalizeCluster();
+    return sorted;
   }
 }

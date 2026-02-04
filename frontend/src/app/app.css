@@ -1,12 +1,8 @@
 .app-container {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
   background-color: #f9fafb;
-}
-
-.sidebar {
-  flex-shrink: 0;
-  width: 220px;
+  overflow: hidden;
 }
 
 .main-area {
@@ -16,12 +12,12 @@
   min-width: 0;
 }
 
-.header {
-  flex-shrink: 0;
-}
-
 .content {
   flex: 1;
-  padding: 24px;
   overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.content--no-padding {
+  padding: 0;
 }

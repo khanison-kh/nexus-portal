@@ -1,18 +1,21 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 2rem;
-  height: 64px;
+  padding: 1rem 2rem;
   background-color: #ffffff;
   border-bottom: 1px solid #e2e8f0; /* Slate 200 */
   box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
-  font-family: 'Inter', sans-serif;
 }
 
 .page-title h1 {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: bold;
   color: #0f172a; /* Slate 900 - Primary Theme */
   margin: 0;
 }

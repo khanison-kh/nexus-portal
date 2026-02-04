@@ -32,7 +32,7 @@ public class IcsParserService {
      */
     private static final Pattern STUDENT_GROUP_ICS_PATTERN = Pattern.compile(
         "^(" +
-        "G[1-5]\\w*" +
+        "G[1-5]\\s*\\w*" +
         "|BUT3\\s*\\w+" +
         "|ASPE\\w*" +
         "|LP\\s*DevOps" +
@@ -40,6 +40,13 @@ public class IcsParserService {
         ")$",
         Pattern.CASE_INSENSITIVE
     );
+
+    private static final List<String> IGNORED_ICS_DESC_PREFIXES = List.of(
+        "(Exporté",
+        "Secrétariat",
+        "Réservation",
+        "LP Exploitation"
+);
 
     /**
      * Parses an ICS file from a URL.
@@ -122,22 +129,18 @@ public class IcsParserService {
      */
     private DescriptionData parseDescription(String description) {
         DescriptionData data = new DescriptionData();
-        if (description == null) return data;
+        if (description == null || description.isBlank()) return data;
 
-        for (String line : description.split("\n")) {
-            String trimmed = line.trim();
-
-            if (!isIgnored(trimmed)) {
-                if (STUDENT_GROUP_ICS_PATTERN.matcher(trimmed).matches()) {
-                    data.studentGroups.add(trimmed);
+        for (String rawLine : description.lines().toList()) {
+            String line = rawLine.trim();
+            if (!(isIgnored(line))) {
+                if (STUDENT_GROUP_ICS_PATTERN.matcher(line).matches()) {
+                    data.studentGroups.add(line);
                 } else {
-                    // Everything else not ignored/group is considered a teacher
-                    // TODO: Improve this filter if non-teacher data leaks (like "Secrétariat")
-                    data.teachers.add(trimmed);
+                    data.teachers.add(line);
                 }
             }
         }
-
         return data;
     }
 
@@ -145,11 +148,27 @@ public class IcsParserService {
      * Determines if a line from the DESCRIPTION should be ignored.
      */
     private boolean isIgnored(String line) {
-        return line.isEmpty()
-                || line.matches("^\\d+$") // Timestamps like 1755942377183
-                || line.startsWith("(Exporté")
-                || line.equalsIgnoreCase("Secrétariat-MH") 
-                || line.equalsIgnoreCase("Secrétariat");
+        if (line.isBlank()) {
+            return true;
+        }
+        if (isAllDigits(line)) {
+            return true; // timestamps like 1755942377183
+        }
+        for (String prefix : IGNORED_ICS_DESC_PREFIXES) {
+            if (line.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isAllDigits(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (!Character.isDigit(s.charAt(i))) {
+                return false;
+            }
+        }
+        return !s.isEmpty();
     }
 
     /** Temporary mutable holder for description parsing */

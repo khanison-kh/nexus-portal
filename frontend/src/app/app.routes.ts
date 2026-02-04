@@ -6,6 +6,7 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { LandingComponent } from './pages/landing/landing.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
+import { SideBar } from './side-bar/side-bar';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent },
@@ -17,4 +18,5 @@ export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'edt', component: Edt },
   { path: '**', redirectTo: '' },
+  { path: 'sidebar', component: SideBar },
 ];

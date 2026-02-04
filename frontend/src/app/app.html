@@ -6,7 +6,7 @@
     @if (showHeaderAndSidebar) {
       <app-header class="header" />
     }
-    <main class="content">
+    <main class="content" [class.content--no-padding]="!showHeaderAndSidebar">
       <router-outlet />
     </main>
   </div>

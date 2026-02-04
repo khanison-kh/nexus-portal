@@ -3,9 +3,15 @@
     <h1>NEXUS Portal</h1>
     <p>Emploi du temps</p>
   </div>
-  <div class="buttons">
-    <button *ngFor="let item of menuItems" [routerLink]="item.link" routerLinkActive="active">
-      {{ item.label }}
-    </button>
+  <div class="links">
+    <ul>
+      @for (item of menuItems; track item.link) {
+        <li>
+          <a [routerLink]="item.link" routerLinkActive="active">
+            {{ item.label }}
+          </a>
+        </li>
+      }
+    </ul>
   </div>
 </nav>

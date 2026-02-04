@@ -1,21 +1,89 @@
 <div class="timetable-container">
   <div class="timetable-header">
     <div class="header-left">
-      <h2>Emploi du temps</h2>
       <div class="group-selector">
-        <label for="group">Groupe :</label>
-        <select id="group" [(ngModel)]="selectedGroup">
-          @for (group of studentGroups; track group.id) {
-            <option [value]="group.id">{{ group.name }}</option>
+        <div class="dropdown">
+          <button class="dropdown-trigger" type="button" (click)="toggleDropdown()">
+            <span>Choisir un groupe</span>
+            <span class="chevron" [class.open]="dropdownOpen()">▾</span>
+          </button>
+
+          @if (dropdownOpen()) {
+            <div class="dropdown-panel">
+              @if (isLoading()) {
+                <div class="dropdown-state">Chargement...</div>
+              } @else if (error()) {
+                <div class="dropdown-state">Erreur de chargement</div>
+              } @else {
+                <div class="year-groups">
+                  @for (year of getYearGroups(); track year.label) {
+                    <div class="year-group">
+                      <button class="year-header" type="button" (click)="toggleYear(year.label)">
+                        <span>{{ year.label }}</span>
+                        <span class="chevron" [class.open]="isYearExpanded(year.label)">▾</span>
+                      </button>
+                      @if (isYearExpanded(year.label)) {
+                        <div class="group-list">
+                          @for (group of year.groups; track group.label) {
+                            @if (group.children.length > 1) {
+                              <button
+                                type="button"
+                                class="group-item"
+                                [class.active]="isBaseSelected(group.children)"
+                                (click)="toggleBaseGroup(group.children)"
+                              >
+                                {{ group.label }}
+                              </button>
+                              <div class="subgroup-list">
+                                @for (child of group.children; track child) {
+                                  <button
+                                    type="button"
+                                    class="group-item subgroup"
+                                    [class.active]="isGroupSelected(child)"
+                                    (click)="toggleGroup(child)"
+                                  >
+                                    {{ child }}
+                                  </button>
+                                }
+                              </div>
+                            } @else {
+                              <button
+                                type="button"
+                                class="group-item"
+                                [class.active]="isGroupSelected(group.children[0])"
+                                (click)="toggleGroup(group.children[0])"
+                              >
+                                {{ group.label }}
+                              </button>
+                            }
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
           }
-        </select>
+        </div>
       </div>
     </div>
     <div class="week-nav">
-      <button class="nav-btn">←</button>
-      <span class="current-week">Semaine du 2 Février 2026</span>
-      <button class="nav-btn">→</button>
+      <button class="nav-btn" type="button" (click)="changeWeek(-1)">←</button>
+      <span class="current-week">{{ getWeekLabel() }}</span>
+      <button class="nav-btn" type="button" (click)="changeWeek(1)">→</button>
     </div>
+  </div>
+
+  <div class="active-groups-bar">
+    <div class="active-groups">
+      @for (code of getSelectedGroupsList(); track code) {
+        <button type="button" class="group-badge" (click)="removeSelectedGroup(code)">
+          {{ code }}
+        </button>
+      }
+    </div>
+    <button type="button" class="clear-btn" (click)="clearSelectedGroups()">Tout effacer</button>
   </div>
 
   <div class="timetable">
@@ -38,6 +106,8 @@
               class="event"
               [style.top.px]="getEventTop(event)"
               [style.height.px]="getEventHeight(event)"
+              [style.left]="getEventLeft(event)"
+              [style.width]="getEventWidth(event)"
               [style.background-color]="getEventColor(event)"
             >
               <div class="event-title">{{ event.summary }}</div>

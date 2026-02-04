@@ -1,6 +1,7 @@
 package com.edt.service;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -52,10 +53,10 @@ public class IcsSynchronizationService {
         try {
             log.info("Syncing Student Groups...");
             syncFromUrl(groupsIcsUrl);
-            
+
             log.info("Syncing Rooms...");
             syncFromUrl(roomsIcsUrl);
-            
+
             log.info("Global ICS synchronization completed.");
         } catch (Exception e) {
             log.error("Failed to sync global ICS", e);
@@ -111,14 +112,30 @@ public class IcsSynchronizationService {
         Set<Teacher> teachers = new HashSet<>();
         if (parsed.teachers() != null) {
             for (String teacherName : parsed.teachers()) {
-                 List<Teacher> found = teacherRepository.findByLastNameIgnoreCase(teacherName);
+                 // Parse name into first and last
+                 String normalized = teacherName == null ? "" : teacherName.trim().replaceAll("\\s+", " ");
+                 String firstName = "";
+                 String lastName = "";
+
+                 if (!normalized.isEmpty()) {
+                     String[] parts = normalized.split(" ");
+                     if (parts.length == 1) {
+                         lastName = parts[0];
+                     } else {
+                         firstName = parts[parts.length - 1];
+                         lastName = String.join(" ", Arrays.copyOf(parts, parts.length - 1));
+                     }
+                 }
+
+                 // Search by lastName only
+                 List<Teacher> found = teacherRepository.findByLastNameIgnoreCase(lastName);
                  if (!found.isEmpty()) {
                      teachers.addAll(found);
                  } else {
                      // Auto-create teacher if not found
                      Teacher newTeacher = new Teacher();
-                     newTeacher.setLastName(teacherName);
-                     newTeacher.setFirstName(""); // Unknown for now
+                     newTeacher.setLastName(lastName);
+                     newTeacher.setFirstName(firstName);
                      teachers.add(teacherRepository.save(newTeacher));
                      log.info("Auto-created new teacher: {}", teacherName);
                  }
@@ -152,13 +169,13 @@ public class IcsSynchronizationService {
     @Async
     public void discoverResources() {
         log.info("Starting ADE Resource Discovery...");
-        
+
         // 1. Discover Student Groups
         discoverStudentGroups();
 
         // 2. Discover Locations
         discoverLocations();
-        
+
         log.info("ADE Resource Discovery Completed.");
     }
 
@@ -170,9 +187,9 @@ public class IcsSynchronizationService {
             try {
                 int id = Integer.parseInt(idStr);
                 String url = String.format("https://edt.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=%d&projectId=1&calType=ical&firstDate=2025-08-18&lastDate=2026-08-01", id);
-                
+
                 List<ParsedEvent> events = icsParserService.parseFromUrl(url);
-                
+
                 // Frequency analysis to find the dominant group
                 java.util.Map<String, Integer> groupFrequency = new java.util.HashMap<>();
                 for (ParsedEvent event : events) {
@@ -197,7 +214,7 @@ public class IcsSynchronizationService {
                                      newGroup.setAdeResourceId(id);
                                      return studentGroupRepository.save(newGroup);
                                  });
-                             
+
                              if (group.getAdeResourceId() == null || !group.getAdeResourceId().equals(id)) {
                                  group.setAdeResourceId(id);
                                  studentGroupRepository.save(group);
@@ -209,7 +226,7 @@ public class IcsSynchronizationService {
                     });
 
                 // Politeness delay
-                Thread.sleep(200); 
+                Thread.sleep(200);
 
             } catch (Exception e) {
                 log.error("Error analyzing Group ID {}", idStr, e);
@@ -225,9 +242,9 @@ public class IcsSynchronizationService {
             try {
                 int id = Integer.parseInt(idStr);
                 String url = String.format("https://edt.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=%d&projectId=1&calType=ical&firstDate=2025-08-18&lastDate=2026-08-01", id);
-                
+
                 List<ParsedEvent> events = icsParserService.parseFromUrl(url);
-                
+
                 java.util.Map<String, Integer> locFrequency = new java.util.HashMap<>();
                 for (ParsedEvent event : events) {
                     if (event.locations() != null) {
@@ -250,7 +267,7 @@ public class IcsSynchronizationService {
                                     newLoc.setCapacity(0);
                                     return locationRepository.save(newLoc);
                                 });
-                        
+
                         if (location.getAdeResourceId() == null || !location.getAdeResourceId().equals(id)) {
                              location.setAdeResourceId(id);
                              locationRepository.save(location);
@@ -264,7 +281,7 @@ public class IcsSynchronizationService {
                 log.error("Error analyzing Location ID {}", idStr, e);
             }
         }
-        
+
         // Export the discovered mappings
         exportMappings();
         log.info("ADE Resource Discovery Completed.");
@@ -310,10 +327,10 @@ public class IcsSynchronizationService {
             int start = url.indexOf("resources=");
             if (start == -1) return List.of();
             start += "resources=".length();
-            
+
             int end = url.indexOf("&", start);
             if (end == -1) end = url.length();
-            
+
             String idsStr = url.substring(start, end);
             return List.of(idsStr.split(","));
         } catch (Exception e) {
