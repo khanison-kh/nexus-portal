@@ -1,5 +1,9 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { forkJoin } from 'rxjs';
 import { StudentGroupDto, StudentGroupService } from '../services/student-group.service';
 import { TimetableEventDto, TimetableService } from '../services/timetable.service';
@@ -19,7 +23,13 @@ export interface TimetableEvent {
 
 @Component({
   selector: 'app-edt',
-  imports: [FormsModule],
+  imports: [
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+  ],
   templateUrl: './edt.html',
   styleUrl: './edt.css',
 })
@@ -42,7 +52,17 @@ export class Edt implements OnInit {
   selectedGroups = signal<Set<string>>(new Set());
   currentWeekStart = signal<Date>(this.getWeekStart(new Date()));
 
+  minDate = new Date(2025, 8, 1); // September 1, 2025
+  maxDate = new Date(2026, 7, 31); // August 31, 2026
+
   studentGroupCodes = signal<string[]>([]);
+
+  onDateChange(event: MatDatepickerInputEvent<Date>): void {
+    if (event.value) {
+      this.currentWeekStart.set(this.getWeekStart(event.value));
+      this.loadTimetableForSelectedGroups();
+    }
+  }
 
   ngOnInit(): void {
     this.loadStudentGroups();
@@ -65,11 +85,9 @@ export class Edt implements OnInit {
         if (groups.length > 0) {
           this.studentGroupCodes.set(groups.map((group) => group.code));
           const firstCode = groups[0].code;
-          this.selectedGroups.set(new Set([firstCode]));
           this.loadTimetableForSelectedGroups();
         } else {
           this.studentGroupCodes.set([]);
-          this.selectedGroups.set(new Set());
           this.events = [];
         }
         this.isLoading.set(false);
@@ -176,6 +194,13 @@ export class Edt implements OnInit {
     return `Semaine du ${formatter.format(this.currentWeekStart())}`;
   }
 
+  getDayWithDate(index: number): string {
+    const date = new Date(this.currentWeekStart());
+    date.setDate(date.getDate() + index);
+    const formatter = new Intl.DateTimeFormat('fr-FR', { day: '2-digit' });
+    return `${this.days[index]} ${formatter.format(date)}`;
+  }
+
   private getWeekStart(date: Date): Date {
     const base = new Date(date);
     const day = base.getDay();
@@ -253,9 +278,16 @@ export class Edt implements OnInit {
     const yearBuckets = new Map<string, string[]>();
 
     const getYearLabel = (code: string): string => {
-      if (code.startsWith('BUT3') || code.startsWith('LP')) return '3ème année';
+      if (
+        code.startsWith('BUT3') ||
+        code.startsWith('LP') ||
+        code.includes('RA') ||
+        code.includes('AGED') ||
+        code.includes('DACS')
+      )
+        return '3ème année';
       if (code.includes('S1') || code.includes('S2')) return '1ère année';
-      if (code.includes('S3') || code.includes('S4')) return '2ème année';
+      if (code.includes('S3') || code.includes('S4') || code.includes('ASPE')) return '2ème année';
       return 'Autres';
     };
 

@@ -64,6 +64,9 @@ public enum StudentGroupCode {
     BUT3RA3,
     BUT3RA3A,
     BUT3RA3B,
+    ASPE,
+    ASPEA,
+    ASPEB,
     LPDEVOPS,
     LPESSIR,
     // --- Short Codes collected from ICS ---
@@ -73,7 +76,7 @@ public enum StudentGroupCode {
     G3S1, G3S1A, G3S1B,
     G4S1, G4S1A, G4S1B,
     G5S1, G5S1A, G5S1B,
-    
+
     // Semester 2
     G1S2, G1S2A, G1S2B,
     G2S2, G2S2A, G2S2B,
@@ -86,16 +89,16 @@ public enum StudentGroupCode {
     G2S3, G2S3A, G2S3B,
     G3S3, G3S3A, G3S3B,
     G4S3, G4S3A, G4S3B,
-    
+
     // Semester 4
     G1S4, G1S4A, G1S4B,
     G2S4, G2S4A, G2S4B,
     G3S4, G3S4A, G3S4B,
     G4S4, G4S4A, G4S4B,
-    
+
     // Mixed / Special
     G3S3S4, G3S3S4A, G3S3S4B,
-    
+
     // BUT3 Specializations (Short variants if they exist)
     AGED, DACS,
     RA1, RA1A, RA1B,

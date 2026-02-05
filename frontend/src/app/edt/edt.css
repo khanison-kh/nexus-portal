@@ -1,23 +1,27 @@
 .timetable-container {
   background: white;
   border-radius: 12px;
-  border: black 1px solid;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  height: 100%;
 }
 
 .timetable-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
+  gap: 16px;
 }
 
-.header-left {
+.week-selector {
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  flex-wrap: wrap;
 }
 
 .timetable-header h2 {
@@ -256,7 +260,7 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.week-nav {
+.header-right {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -280,10 +284,52 @@
   border-color: #d1d5db;
 }
 
+.week-display {
+  min-width: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.week-display:hover {
+  background: #f0f4f8;
+}
+
 .current-week {
   font-size: 14px;
   font-weight: 500;
   color: #374151;
+  transition: color 0.2s ease;
+}
+
+.current-week:hover {
+  color: #111827;
+}
+
+.hidden-datepicker-input {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  position: absolute;
+}
+
+::ng-deep .mat-datepicker-content {
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+  border-radius: 8px !important;
+}
+
+::ng-deep .mat-calendar {
+  border-radius: 8px;
 }
 
 .timetable {

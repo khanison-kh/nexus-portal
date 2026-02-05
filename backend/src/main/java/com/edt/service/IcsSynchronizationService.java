@@ -2,8 +2,10 @@ package com.edt.service;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.scheduling.annotation.Async;
@@ -147,8 +149,7 @@ public class IcsSynchronizationService {
         Set<StudentGroup> groups = new HashSet<>();
         if (parsed.studentGroups() != null) {
             for (String groupStr : parsed.studentGroups()) {
-                // Convert "BUT3 RA2A" -> BUT3RA2A
-                String normalized = groupStr.replace(" ", "").toUpperCase();
+                String normalized = normalizeGroupCode(groupStr);
                 try {
                     StudentGroupCode code = StudentGroupCode.valueOf(normalized);
                     studentGroupRepository.findByCode(code).ifPresent(groups::add);
@@ -191,7 +192,7 @@ public class IcsSynchronizationService {
                 List<ParsedEvent> events = icsParserService.parseFromUrl(url);
 
                 // Frequency analysis to find the dominant group
-                java.util.Map<String, Integer> groupFrequency = new java.util.HashMap<>();
+                Map<String, Integer> groupFrequency = new HashMap<>();
                 for (ParsedEvent event : events) {
                     if (event.studentGroups() != null) {
                         for (String g : event.studentGroups()) {
@@ -204,7 +205,7 @@ public class IcsSynchronizationService {
                     .max(java.util.Map.Entry.comparingByValue())
                     .ifPresent(entry -> {
                          String groupName = entry.getKey();
-                         String normalized = groupName.replace(" ", "").toUpperCase();
+                         String normalized = normalizeGroupCode(groupName);
                          try {
                              StudentGroupCode code = StudentGroupCode.valueOf(normalized);
                              StudentGroup group = studentGroupRepository.findByCode(code)
@@ -245,7 +246,7 @@ public class IcsSynchronizationService {
 
                 List<ParsedEvent> events = icsParserService.parseFromUrl(url);
 
-                java.util.Map<String, Integer> locFrequency = new java.util.HashMap<>();
+                Map<String, Integer> locFrequency = new HashMap<>();
                 for (ParsedEvent event : events) {
                     if (event.locations() != null) {
                         for (String l : event.locations()) {
@@ -257,7 +258,7 @@ public class IcsSynchronizationService {
                 }
 
                 locFrequency.entrySet().stream()
-                    .max(java.util.Map.Entry.comparingByValue())
+                    .max(Map.Entry.comparingByValue())
                     .ifPresent(entry -> {
                         String locName = entry.getKey();
                         Location location = locationRepository.findByName(locName)
@@ -337,5 +338,13 @@ public class IcsSynchronizationService {
             log.error("Failed to extract IDs from URL", e);
             return List.of();
         }
+    }
+
+    private String normalizeGroupCode(String raw) {
+        String normalized = raw == null ? "" : raw.replace(" ", "").replace("_", "").toUpperCase();
+        if (normalized.startsWith("BUT1") || normalized.startsWith("BUT2") || normalized.startsWith("BUT3")) {
+            normalized = normalized.substring(4);
+        }
+        return normalized;
     }
 }

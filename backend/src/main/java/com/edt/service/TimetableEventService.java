@@ -44,7 +44,7 @@ public class TimetableEventService {
             .toList();
 
         List<String> studentGroups = event.getStudentGroups().stream()
-            .map(group -> group.getCode().name())
+            .map(group -> formatStudentGroupCode(group.getCode().name()))
             .sorted()
             .toList();
 
@@ -64,5 +64,15 @@ public class TimetableEventService {
         String firstName = teacher.getFirstName() != null ? teacher.getFirstName().trim() : "";
         String lastName = teacher.getLastName() != null ? teacher.getLastName().trim() : "";
         return (firstName + " " + lastName).trim();
+    }
+
+    private String formatStudentGroupCode(String code) {
+        if (code == null) {
+            return "";
+        }
+        if (code.startsWith("BUT1") || code.startsWith("BUT2") || code.startsWith("BUT3")) {
+            return code.substring(4);
+        }
+        return code;
     }
 }
