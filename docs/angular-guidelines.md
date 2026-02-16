@@ -31,12 +31,10 @@ Utiliser des noms courts et explicites.
 
 - **kebab-case** : `user-card.ts`.
 - À partir de Angular 20, les fichiers n'ont plus de suffixes `.component.ts`, `.service.ts` :
-
   - **composants** : ~~`user-card.component.ts`~~ --> `user-card.ts`
   - **services** : ~~`tickets.service.ts`~~ --> `tickets.ts`
 
 - Pour les autres types de fichiers :
-
   - **guards** : `auth-guard.ts`
   - **resolvers** : `orders-resolver.ts`
   - **interceptors** : `auth-interceptor.ts`
@@ -53,4 +51,4 @@ Utiliser des noms courts et explicites.
 
 ### Constantes
 
-- **SCREMAING_SNAKE_CASE** : `MAX_NB_CONSTRAINTS`
+- **SCREAMING_SNAKE_CASE** : `MAX_NB_CONSTRAINTS`

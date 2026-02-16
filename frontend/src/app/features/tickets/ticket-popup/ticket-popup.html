@@ -1,0 +1,67 @@
+<section class="ticket-popup">
+  <div class="header-popup">
+    <div>
+      <img src="icons8-ticket-96.png" alt="Logo">
+      <h1 mat-dialog-title>Ticket {{ data.test.ref }}</h1>
+    </div>
+    <mat-dialog-actions align="start">
+      <button mat-icon-button (click)="close()" aria-label="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-dialog-actions>
+  </div>
+  <mat-dialog-content>
+    <div>
+      <img src="icons8-check-mark-button-96.png" alt="Info Icon">
+      <div>
+        <p>Demande {{ data.test.status }}</p>
+        @if (data.test.status === 'Accepté' || data.test.status === 'Refusé')
+        {
+          <p>
+            {{ data.test.status }} par la personne en charge
+          </p>
+        }
+      </div>
+    </div>
+
+    <div>
+      <img src="icons8-user-96 (1).png" alt="Info Icon">
+      <div>
+        <p>Créé par</p>
+        <p>{{ data.test.creePar }}</p>
+      </div>
+    </div>
+
+    <div>
+      <img src="icons8-edit-text-file-100.png" alt="Info Icon">
+      <div>
+        <p>Type de demande</p>
+        <p>{{ data.test.type }}</p>
+      </div>
+    </div>
+
+    <div>
+      <img src="icons8-calendar-96.png" alt="Info Icon">
+      <div>
+        <p>Date de la demande</p>
+        <p>{{ data.test.date }}</p>
+      </div>
+    </div>
+
+    <div>
+      <img src="icons8-synchronize-100.png" alt="Info Icon">
+      <div>
+        <p>Date du retour</p>
+        <p>{{ data.test.dateRetour }}</p>
+      </div>
+    </div>
+
+    <div>
+      <img src="icons8-lumière-allumée-100.png" alt="Info Icon">
+      <div>
+        <p>Motif de la demande</p>
+        <p>{{ data.test.motif }}</p>
+      </div>
+    </div>
+  </mat-dialog-content>
+</section>

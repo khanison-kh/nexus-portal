@@ -1,22 +1,40 @@
 import { Routes } from '@angular/router';
-import { AuthGuard } from './auth.guard';
-import { Edt } from './edt/edt';
-import { GestionTicket } from './gestionTicket/gestion-ticket';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { LandingComponent } from './pages/landing/landing.component';
-import { LoginComponent } from './pages/login/login.component';
-import { RegisterComponent } from './pages/register/register.component';
-import { SideBar } from './side-bar/side-bar';
+import { authGuard } from './core/auth/auth-guard';
 
 export const routes: Routes = [
-  { path: '', component: LandingComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
-  { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
-
-  { path: 'gestionTicket', component: GestionTicket },
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
-  { path: 'edt', component: Edt },
-  { path: '**', redirectTo: '' },
-  { path: 'sidebar', component: SideBar },
+  {
+    path: '',
+    loadComponent: () => import('./core/layout/landing/landing').then((m) => m.Landing),
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./core/auth/pages/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: 'register',
+    loadComponent: () =>
+      import('./core/auth/pages/register/register.component').then((m) => m.RegisterComponent),
+  },
+  {
+    path: 'dashboard',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
+    path: 'tickets',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/tickets/tickets').then((m) => m.Tickets),
+  },
+  {
+    path: 'edt',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/edt/edt').then((m) => m.Edt),
+  },
+  {
+    path: 'sidebar',
+    canActivate: [authGuard],
+    loadComponent: () => import('./core/layout/sidebar/sidebar').then((m) => m.Sidebar),
+  },
+  { path: '**', redirectTo: '/dashboard' },
 ];

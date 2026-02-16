@@ -2,12 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { Header } from './header/header';
-import { SideBar } from './side-bar/side-bar';
+import { Header } from './core/layout/header/header';
+import { Sidebar } from './core/layout/sidebar/sidebar';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterModule, Header, SideBar, CommonModule],
+  imports: [RouterModule, Header, Sidebar, CommonModule],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
