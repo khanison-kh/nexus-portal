@@ -1,99 +1,19 @@
 <div class="timetable-container">
   <div class="timetable-header">
-    <div class="group-selector">
-      <div class="dropdown">
-        <button class="dropdown-trigger" type="button" (click)="toggleDropdown()">
-          <span>Choisir un groupe</span>
-          <span class="chevron" [class.open]="dropdownOpen()">▾</span>
-        </button>
-
-        @if (dropdownOpen()) {
-          <div class="dropdown-panel">
-            @if (isLoading()) {
-              <div class="dropdown-state">Chargement...</div>
-            } @else if (error()) {
-              <div class="dropdown-state">Erreur de chargement</div>
-            } @else {
-              <div class="year-groups">
-                @for (year of getYearGroups(); track year.label) {
-                  <div class="year-group">
-                    <button class="year-header" type="button" (click)="toggleYear(year.label)">
-                      <span>{{ year.label }}</span>
-                      <span class="chevron" [class.open]="isYearExpanded(year.label)">▾</span>
-                    </button>
-                    @if (isYearExpanded(year.label)) {
-                      <div class="group-list">
-                        @for (group of year.groups; track group.label) {
-                          @if (group.children.length > 1) {
-                            <button
-                              type="button"
-                              class="group-item"
-                              [class.active]="isBaseSelected(group.children)"
-                              (click)="toggleBaseGroup(group.children)"
-                            >
-                              {{ group.label }}
-                            </button>
-                            <div class="subgroup-list">
-                              @for (child of group.children; track child) {
-                                <button
-                                  type="button"
-                                  class="group-item subgroup"
-                                  [class.active]="isGroupSelected(child)"
-                                  (click)="toggleGroup(child)"
-                                >
-                                  {{ child }}
-                                </button>
-                              }
-                            </div>
-                          } @else {
-                            <button
-                              type="button"
-                              class="group-item"
-                              [class.active]="isGroupSelected(group.children[0])"
-                              (click)="toggleGroup(group.children[0])"
-                            >
-                              {{ group.label }}
-                            </button>
-                          }
-                        }
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        }
-      </div>
-    </div>
-    @if (getSelectedGroupsList().length > 0) {
-      <div class="active-groups">
-        @for (code of getSelectedGroupsList(); track code) {
-          <button type="button" class="group-badge" (click)="removeSelectedGroup(code)">
-            {{ code }}
-          </button>
-        }
-      </div>
-      <button type="button" class="clear-btn" (click)="clearSelectedGroups()">Tout effacer</button>
-    }
-  </div>
-
-  <div class="week-selector">
-    <button class="nav-btn" type="button" (click)="changeWeek(-1)">←</button>
-    <div class="week-display" (click)="picker.open()">
-      <span class="current-week">{{ getWeekLabel() }}</span>
-      <input
-        class="hidden-datepicker-input"
-        [matDatepicker]="picker"
-        [min]="minDate"
-        [max]="maxDate"
-        [value]="currentWeekStart()"
-        (dateChange)="onDateChange($event)"
-      />
-      <mat-datepicker-toggle [for]="picker"></mat-datepicker-toggle>
-      <mat-datepicker #picker></mat-datepicker>
-    </div>
-    <button class="nav-btn" type="button" (click)="changeWeek(1)">→</button>
+    <edt-group-selector
+      [studentGroupCodes]="studentGroupCodes()"
+      [isLoading]="isLoading()"
+      [error]="error()"
+      [selectedGroups]="selectedGroups()"
+      (selectedGroupsChange)="onSelectedGroupsChange($event)"
+      (clearGroups)="onClearGroups()"
+    ></edt-group-selector>
+    <edt-week-selector
+      [currentWeekStart]="currentWeekStart()"
+      [minDate]="minDate"
+      [maxDate]="maxDate"
+      (weekStartChange)="onWeekStartChange($event)"
+    ></edt-week-selector>
   </div>
 
   <div class="timetable">
@@ -106,29 +26,40 @@
 
     @for (day of days; track day; let i = $index) {
       <div class="day-column">
-        <div class="header-cell day-header">{{ getDayWithDate(i) }}</div>
+        <div class="header-cell day-header">{{ daysWithDates()[i] }}</div>
         <div class="day-content">
           @for (hour of hours; track hour) {
             <div class="hour-line"></div>
           }
           @for (event of getEventsForDay(i); track event.id) {
-            <div
-              class="event"
-              [style.top.px]="getEventTop(event)"
-              [style.height.px]="getEventHeight(event)"
-              [style.left]="getEventLeft(event)"
-              [style.width]="getEventWidth(event)"
-              [style.background-color]="getEventColor(event)"
-            >
-              <div class="event-title">{{ event.summary }}</div>
-              <div class="event-details">
-                <span>{{ event.locations.join(', ') }}</span>
-                <span>{{ event.teachers.join(', ') }}</span>
-              </div>
-            </div>
+            <edt-event-card
+              [event]="event"
+              [color]="getEventColor(event)"
+              (eventClicked)="selectedEvent.set($event)"
+            ></edt-event-card>
           }
         </div>
       </div>
     }
   </div>
+
+  @if (selectedEvent(); as event) {
+    <div class="modal-backdrop" (click)="selectedEvent.set(null)"></div>
+    <div class="event-modal">
+      <div class="modal-header" [style.background-color]="getEventColor(event)">
+        <h3>{{ event.summary }}</h3>
+        <button class="close-btn" (click)="selectedEvent.set(null)">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Date :</strong> {{ event.startAt | date: 'dd/MM/yyyy' }}</p>
+        <p>
+          <strong>Heure :</strong> {{ event.startAt | date: 'HH:mm' }} -
+          {{ event.endAt | date: 'HH:mm' }}
+        </p>
+        <p><strong>Lieu :</strong> {{ event.locations.join(', ') || 'Non spécifié' }}</p>
+        <p><strong>Enseignants :</strong> {{ event.teachers.join(', ') || 'Non spécifié' }}</p>
+        <p><strong>Groupes :</strong> {{ event.studentGroups.join(', ') || 'Non spécifié' }}</p>
+      </div>
+    </div>
+  }
 </div>

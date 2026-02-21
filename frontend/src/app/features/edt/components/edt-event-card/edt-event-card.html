@@ -1,0 +1,19 @@
+<div
+  class="event"
+  [style.top]="top()"
+  [style.height]="height()"
+  [style.left]="left()"
+  [style.width]="width()"
+  [style.background-color]="color()"
+  (click)="eventClicked.emit(event())"
+>
+  <div class="event-title">{{ event().summary }}</div>
+  <div class="event-details">
+    <span
+      >{{ event().locations.join(', ') }} {{ event().locations.length > 0 ? ' - ' : '' }}
+      {{ event().studentGroups.join(', ') }}</span
+    >
+    <span>{{ event().teachers.join(', ') }}</span>
+    <span>{{ event().startAt | date: 'HH:mm' }} - {{ event().endAt | date: 'HH:mm' }}</span>
+  </div>
+</div>

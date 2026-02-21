@@ -1,0 +1,85 @@
+<div class="group-selector">
+  <div class="dropdown">
+    <input
+      type="text"
+      class="group-search-input"
+      placeholder="Rechercher un groupe"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+      (focus)="openDropdown()"
+      (click)="openDropdown()"
+    />
+
+    @if (dropdownOpen()) {
+      <div class="dropdown-panel">
+        @if (isLoading()) {
+          <div class="dropdown-state">Chargement...</div>
+        } @else if (error()) {
+          <div class="dropdown-state">Erreur de chargement</div>
+        } @else {
+          <div class="year-groups">
+            @for (year of yearGroups(); track year.label) {
+              <div class="year-group">
+                <button class="year-header" type="button" (click)="toggleYear(year.label)">
+                  <span>{{ year.label }}</span>
+                  <span class="chevron" [class.open]="isYearExpanded(year.label)">▾</span>
+                </button>
+                @if (isYearExpanded(year.label)) {
+                  <div class="group-list">
+                    @for (group of year.groups; track group.label) {
+                      @if (group.subgroups.length > 1) {
+                        <button
+                          type="button"
+                          class="group-item"
+                          [class.active]="isBaseSelected(group.subgroups)"
+                          (click)="toggleBaseGroup(group.subgroups)"
+                        >
+                          {{ group.label }}
+                        </button>
+                        <div class="subgroup-list">
+                          @for (subgroup of group.subgroups; track subgroup) {
+                            <button
+                              type="button"
+                              class="group-item subgroup"
+                              [class.active]="isGroupSelected(subgroup)"
+                              (click)="toggleGroup(subgroup)"
+                            >
+                              {{ subgroup }}
+                            </button>
+                          }
+                        </div>
+                      } @else {
+                        <button
+                          type="button"
+                          class="group-item"
+                          [class.active]="isGroupSelected(group.subgroups[0])"
+                          (click)="toggleGroup(group.subgroups[0])"
+                        >
+                          {{ group.label }}
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (selectedGroupsList().length > 0) {
+    <div class="active-groups">
+      @for (code of selectedGroupsList(); track code) {
+        <button type="button" class="group-badge" (click)="removeSelectedGroup(code)">
+          <span class="badge-label">{{ code }}</span>
+          <mat-icon class="badge-icon" aria-hidden="true">close</mat-icon>
+        </button>
+      }
+      <button type="button" class="clear-btn" (click)="onClearGroups()" title="Effacer tout">
+        <mat-icon class="btn-icon" aria-hidden="true">delete</mat-icon>
+      </button>
+    </div>
+  }
+</div>

@@ -14,48 +14,50 @@
         <p>Bienvenue ! Veuillez entrer vos coordonnées.</p>
       </div>
 
-      <div *ngIf="errorMessage" class="error-alert">
-        <span class="icon">⚠️</span> {{ errorMessage }}
-      </div>
+      @if (errorMessage) {
+        <div class="error-alert">
+          <span class="icon">⚠️</span> {{ errorMessage }}
+        </div>
+      }
 
       <form (ngSubmit)="onLoginSubmit()" class="login-form">
         <div class="form-group">
           <label for="email">Email</label>
-          <input 
-            type="email" 
+          <input
+            type="email"
             id="email"
-            [(ngModel)]="loginData.email" 
-            name="email" 
-            placeholder="étudiant@univ.fr" 
+            [(ngModel)]="loginData.email"
+            name="email"
+            placeholder="étudiant@univ.fr"
             required
             class="form-input"
-          >
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <input
+              type="password"
+              id="password"
+              [(ngModel)]="loginData.password"
+              name="password"
+              placeholder="••••••••"
+              required
+              class="form-input"
+              >
+            </div>
+
+            <div class="form-actions">
+              Mot de passe oublié ?
+            </div>
+
+            <button type="submit" class="btn-submit">Connexion</button>
+          </form>
+
+          <div class="form-footer">
+            <p>Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+            <a routerLink="/" class="back-link">← Retour à l'accueil</a>
+          </div>
         </div>
-
-        <div class="form-group">
-          <label for="password">Mot de passe</label>
-          <input 
-            type="password" 
-            id="password"
-            [(ngModel)]="loginData.password" 
-            name="password" 
-            placeholder="••••••••" 
-            required
-            class="form-input"
-          >
-        </div>
-
-        <div class="form-actions">
-           Mot de passe oublié ? 
-        </div>
-
-        <button type="submit" class="btn-submit">Connexion</button>
-      </form>
-
-      <div class="form-footer">
-        <p>Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
-        <a routerLink="/" class="back-link">← Retour à l'accueil</a>
       </div>
     </div>
-  </div>
-</div>

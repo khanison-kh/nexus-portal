@@ -26,15 +26,17 @@
 
     <div class="liste-tickets">
       <ul>
-        <li *ngFor="let item of liste" (click)="openPopup(item)">
-          <div>
-            <p>{{ item.type }}</p>
-            <p>Créé le {{ item.date }} • Réf: {{ item.ref }}</p>
-          </div>
-          <div class="status">
-            <p>{{ item.status }}</p>
-          </div>
-        </li>
+        @for (item of liste; track item) {
+          <li (click)="openPopup(item)">
+            <div>
+              <p>{{ item.type }}</p>
+              <p>Créé le {{ item.date }} • Réf: {{ item.ref }}</p>
+            </div>
+            <div class="status">
+              <p>{{ item.status }}</p>
+            </div>
+          </li>
+        }
       </ul>
     </div>
   </section>

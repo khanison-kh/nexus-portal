@@ -4,20 +4,26 @@
     Vous êtes connecté en tant que <strong>{{ userRole }}</strong> !
   </p>
 
-  <div *ngIf="userRole === 'ADMINISTRATOR'" class="role-section admin-section">
-    <h2>Panneau Administrateur</h2>
-    <p>Gérez les utilisateurs et les paramètres du système.</p>
-  </div>
+  @if (userRole === 'ADMINISTRATOR') {
+    <div class="role-section admin-section">
+      <h2>Panneau Administrateur</h2>
+      <p>Gérez les utilisateurs et les paramètres du système.</p>
+    </div>
+  }
 
-  <div *ngIf="userRole === 'STUDENT'" class="role-section student-section">
-    <h2>Espace Étudiant</h2>
-    <p>Consultez votre emploi du temps et vos notes.</p>
-  </div>
+  @if (userRole === 'STUDENT') {
+    <div class="role-section student-section">
+      <h2>Espace Étudiant</h2>
+      <p>Consultez votre emploi du temps et vos notes.</p>
+    </div>
+  }
 
-  <div *ngIf="userRole === 'TEACHER'" class="role-section teacher-section">
-    <h2>Espace Enseignant</h2>
-    <p>Gérez vos cours et les notes des étudiants.</p>
-  </div>
+  @if (userRole === 'TEACHER') {
+    <div class="role-section teacher-section">
+      <h2>Espace Enseignant</h2>
+      <p>Gérez vos cours et les notes des étudiants.</p>
+    </div>
+  }
 
   <button (click)="logout()" class="btn-logout">Se déconnecter</button>
 </div>

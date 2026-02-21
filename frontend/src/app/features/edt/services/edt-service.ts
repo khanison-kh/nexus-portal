@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { EdtEvent } from '../models/edt-event';
@@ -11,8 +11,8 @@ export class EdtService {
   private readonly apiUrl = 'http://localhost:8080/api/test/timetable';
 
   getTimetableForGroupWeek(groupCode: string, weekStart: string): Observable<EdtEvent[]> {
-    return this.http.get<EdtEvent[]>(
-      `${this.apiUrl}?groupCode=${encodeURIComponent(groupCode)}&weekStart=${encodeURIComponent(weekStart)}`,
-    );
+    const params = new HttpParams().set('groupCode', groupCode).set('weekStart', weekStart);
+
+    return this.http.get<EdtEvent[]>(this.apiUrl, { params });
   }
 }

@@ -1,0 +1,17 @@
+<div class="week-selector">
+  <button class="nav-btn" type="button" (click)="changeWeek(-1)">←</button>
+  <div class="week-display" (click)="picker.open()">
+    <span class="current-week">{{ weekLabel() }}</span>
+    <input
+      class="hidden-datepicker-input"
+      [matDatepicker]="picker"
+      [min]="minDate()"
+      [max]="maxDate()"
+      [value]="currentWeekStart()"
+      (dateChange)="onDateChange($event)"
+    />
+    <mat-datepicker-toggle [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </div>
+  <button class="nav-btn" type="button" (click)="changeWeek(1)">→</button>
+</div>

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TicketPopup } from './ticket-popup/ticket-popup';
@@ -8,7 +8,7 @@ import { TicketPopup } from './ticket-popup/ticket-popup';
   standalone: true,
   templateUrl: './tickets.html',
   styleUrls: ['./tickets.css'],
-  imports: [CommonModule, MatDialogModule],
+  imports: [MatDialogModule],
 })
 export class Tickets {
   constructor(private dialog: MatDialog) {}
