@@ -9,7 +9,7 @@ public record TimetableEventDto(
     String summary,
     Instant startAt,
     Instant endAt,
-    List<String> locations,
+    List<String> rooms,
     List<String> teachers,
     List<String> studentGroups
 ) {

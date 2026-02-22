@@ -56,7 +56,7 @@
           <strong>Heure :</strong> {{ event.startAt | date: 'HH:mm' }} -
           {{ event.endAt | date: 'HH:mm' }}
         </p>
-        <p><strong>Lieu :</strong> {{ event.locations.join(', ') || 'Non spécifié' }}</p>
+        <p><strong>Lieu :</strong> {{ event.rooms.join(', ') || 'Non spécifié' }}</p>
         <p><strong>Enseignants :</strong> {{ event.teachers.join(', ') || 'Non spécifié' }}</p>
         <p><strong>Groupes :</strong> {{ event.studentGroups.join(', ') || 'Non spécifié' }}</p>
       </div>

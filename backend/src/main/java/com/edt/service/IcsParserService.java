@@ -85,7 +85,7 @@ public class IcsParserService {
             getPropertyValue(vevent.getSummary()),
             getInstant(vevent.getDateStart()),
             getInstant(vevent.getDateEnd()),
-            parseLocation(getPropertyValue(vevent.getLocation())),
+            parseRooms(getPropertyValue(vevent.getLocation())),
             descData.teachers,
             descData.studentGroups
         );
@@ -108,12 +108,12 @@ public class IcsParserService {
     }
 
     /**
-     * Parses the LOCATION field to extract locations.
+     * Parses the LOCATION field to extract rooms.
      * Format examples in the ics files:
      * - LOCATION:H21\,H20\,S25
      * - LOCATION:S10
      */
-    private List<String> parseLocation(String location) {
+    private List<String> parseRooms(String location) {
         if (location == null || location.isBlank()) {
             return List.of();
         }
@@ -183,7 +183,7 @@ public class IcsParserService {
         String summary,
         Instant startAt,
         Instant endAt,
-        List<String> locations,
+        List<String> rooms,
         List<String> teachers,
         List<String> studentGroups
     ) {}

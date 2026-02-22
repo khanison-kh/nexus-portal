@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -23,6 +22,7 @@ export class Header implements OnInit {
     '/rooms': 'Salles',
     '/gestionTicket': 'Gestion des tickets',
     '/notifications': 'Notifications',
+    '/statistics': 'Statistiques',
   };
 
   constructor(

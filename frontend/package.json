@@ -32,9 +32,11 @@
     "@angular/router": "^21.1.4",
     "@mobiscroll/angular-lite": "^4.10.9",
     "chart.js": "^4.5.1",
+    "echarts": "^5.5.1",
     "jwt-decode": "^4.0.0",
     "mobiscroll": "^3.0.0-beta6",
     "ng2-charts": "^8.0.0",
+    "ngx-echarts": "^18.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"

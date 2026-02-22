@@ -18,7 +18,7 @@ import com.edt.service.TimetableEventService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/test/timetable")
+@RequestMapping("/api/timetable")
 @RequiredArgsConstructor
 @CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
 public class TimetableController {

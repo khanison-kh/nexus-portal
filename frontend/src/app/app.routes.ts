@@ -32,9 +32,9 @@ export const routes: Routes = [
     loadComponent: () => import('./features/edt/edt').then((m) => m.Edt),
   },
   {
-    path: 'sidebar',
+    path: 'statistics',
     canActivate: [authGuard],
-    loadComponent: () => import('./core/layout/sidebar/sidebar').then((m) => m.Sidebar),
+    loadComponent: () => import('./features/statistics/statistics').then((m) => m.Statistics),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];

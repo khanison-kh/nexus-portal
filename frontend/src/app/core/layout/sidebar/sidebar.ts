@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../auth/services/auth';
@@ -34,6 +33,7 @@ export class Sidebar implements OnInit {
     { label: 'Emploi du temps', link: '/edt', roles: ROLES.ALL_AUTHENTICATED },
     { label: 'Utilisateurs', link: '/users', roles: [ROLES.ADMIN] },
     { label: 'Salles', link: '/rooms', roles: [ROLES.ADMIN] },
+    { label: 'Statistiques', link: '/statistics', roles: [ROLES.ADMIN] },
     { label: 'Tickets', link: '/tickets', roles: ROLES.STAFF },
     { label: 'Notifications', link: '/notifications', roles: ROLES.ALL_AUTHENTICATED },
   ];
