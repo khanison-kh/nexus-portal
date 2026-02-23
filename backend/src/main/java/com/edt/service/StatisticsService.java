@@ -75,14 +75,15 @@ public class StatisticsService {
         }
 
         List<RoomUsageStatsDto> stats = new ArrayList<>();
+        int totalSchoolRooms = allRooms.size();
+        int totalSchoolSlots = (int) (totalSlotsPerRoom * totalSchoolRooms);
+
         for (Map.Entry<RoomType, Long> entry : roomCountByType.entrySet()) {
             RoomType type = entry.getKey();
-            long roomCount = entry.getValue();
-            int totalSlots = (int) (totalSlotsPerRoom * roomCount);
             int usedSlots = usedSlotsByType.get(type).size();
-            double percentage = totalSlots > 0 ? Math.round(((double) usedSlots / totalSlots * 100) * 100.0) / 100.0 : 0.0;
+            double percentage = totalSchoolSlots > 0 ? Math.round(((double) usedSlots / totalSchoolSlots * 100) * 100.0) / 100.0 : 0.0;
 
-            stats.add(new RoomUsageStatsDto(type.name(), totalSlots, usedSlots, percentage));
+            stats.add(new RoomUsageStatsDto(type.name(), totalSchoolSlots, usedSlots, percentage));
         }
 
         return stats;
