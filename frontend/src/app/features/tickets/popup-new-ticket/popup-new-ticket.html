@@ -1,0 +1,79 @@
+<section class="popup-ticket">
+  <div class="header-popup">
+    <div>
+      <img src="icons8-ticket-96.png" alt="Logo">
+      <h1 mat-dialog-title>Ajouter un ticket</h1>
+    </div>
+    <mat-dialog-actions align="start">
+      <button mat-icon-button (click)="close()" aria-label="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-dialog-actions>
+  </div>
+  <mat-dialog-content>
+    <div class="emploieDuTemp">
+      <p>Emploie du temp</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="ajouterTicket()">
+      <div class="creationTicket">
+        <div>
+          <label for="type">Type</label>
+          <select formControlName="type" id="type" name="type" class="typeMotif">
+            <option value="RESCHEDULING">Modification créneau</option>
+            <option value="DESCHEDULING">Annulation créneau</option>
+            <option value="ROOM_CHANGE">Changement de salle</option>
+            <option value="OTHER">Autre</option>
+          </select>
+
+          <label for="motif">motif</label>
+          <input formControlName="motif" type="text" id="motif" name="motif" class="typeMotif" />
+        </div>
+
+        <div class="creneauAModifier">
+          <h1>Horraire a modifier</h1>
+
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" />
+
+          <label for="creneau">Créneau</label>
+          <select id="creneau" name="creneau">
+            <option value="8H-10H">8H-10H</option>
+            <option value="10H-12H">10H-12H</option>
+            <option value="14H-16H">14H-16H</option>
+            <option value="16H-18H">16H-18H</option>
+          </select>
+
+          <label for="nom-cour">Nom du cours</label>
+          <input type="text" id="nom-cour" name="nom-cour" />
+
+          <label for="salle">Salle</label>
+          <input type="text" id="salle" name="salle" />
+
+        </div>
+
+        <div class="horraire-disponible">
+          <h1>Horraire disponible</h1>
+          <ul class="listeCreneau">
+            <li *ngFor="let item of liste" [class.selected]="item.selected" (click)="selectCreneau(item)">
+              <div class="top">
+                <p><img src="icons8-calendar-96 (1).png"> {{ item.jour }} <img src="icons8-hour-96.png">{{ item.debut }} - {{ item.fin }}</p>
+                <img id="checkIcon" src="icons8-approbation-100.png" alt="Logo" [class.selected]="item.selected">
+              </div>
+              <p>{{ item.nomCours }}</p>
+              <p><img src="icons8-location-100.png">{{ item.salle }} {{ item.groupe }}</p>
+            </li>
+          </ul>
+
+        </div>
+      </div>
+
+      <div class="bouton">
+        <button id="enregistrer" type="submit">
+          <img src="icons8-save-100.png">Enregistrer
+        </button>
+        <button id="annuler" type="button" (click)="close()"><img src="icons8-multiplier-100.png">Annuler</button>
+      </div>
+    </form>
+  </mat-dialog-content>
+</section>

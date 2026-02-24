@@ -18,12 +18,14 @@ body
   padding: 0px 25px;
   margin: 0;
   margin-bottom: 25px;
+  background-color: #9900b400;
 }
 
 /* partie gestion de ticket */
 .gestion-ticket
 {
   width: 70%;
+  height:fit-content;
 }
 
 .gestion-ticket li
@@ -78,7 +80,7 @@ body
 
 .info-total
 {
-  background-color: #E5F3FF;
+  background-color: white;
 }
 
 .info-total :first-child
@@ -144,6 +146,33 @@ body
   font-size: 20px;
 }
 
+.total
+{
+  background-color: #E5F3FF;
+}
+
+.attente
+{
+  background-color: #FFFDF4;
+}
+
+.accepte
+{
+  background-color: #EEFFE9;
+}
+
+.refuse
+{
+  background-color: #FFF0F0;
+}
+
+.infos button.active {
+  opacity: 1;
+  border: 2px solid #1E40AF;
+  background-color: #A5BAFF;
+}
+
+
 /* partie liste des tickets */
 .liste-tickets
 {
@@ -181,22 +210,43 @@ body
   font-weight: 300;
 }
 
+.contenue-ticket
+{
+  width: 80%;
+}
+
 .status
 {
   height: 25px;
-  width: 160px;
+  width: 20%;
   display: flex;
   flex-direction: column;
   align-self: end;
-  background-color: #FFE374;
   border-radius: 25px;
-  padding: 2px 5px 2px 5px;
+  padding: 0px 5px 0px 5px;
+}
+
+.status_accepte
+{
+  background-color: #36c10f7f;
+}
+
+.status_refuse
+{
+  background-color: #c10f0f7f;
+}
+
+.status_attente
+{
+  background-color: #FFE3747f;
 }
 
 .status p
 {
   text-align: center;
   font-size: 20px;
+  font-weight: 300;
+  margin-top: 3px;
 }
 
 /* partie filtre */
@@ -216,6 +266,7 @@ body
   flex-direction: column;
   row-gap: 15px;
   width: 30%;
+  height: fit-content;
 }
 
 .filtres > *
@@ -235,7 +286,7 @@ body
 }
 
 /* premiere partie des filtres */
-.filtres :first-child button
+.add-ticket
 {
   background-color: #1E40AF;
   color: white;
@@ -249,12 +300,12 @@ body
   cursor: pointer;
 }
 
-.filtres div:first-child button:active
+.add-ticket:active
 {
   background-color: #6dacf380;
 }
 
-.filtres :first-child button img
+.add-ticket img
 {
   margin-right: 10px;
   width: 40px;
@@ -328,4 +379,11 @@ body
   font-size: 20px;
   box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
   cursor: pointer;
+}
+
+#no-tickets
+{
+  text-align: center;
+  font-size: 20px;
+  color: #888;
 }
