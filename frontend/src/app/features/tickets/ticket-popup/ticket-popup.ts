@@ -15,7 +15,6 @@ import { HttpClient } from '@angular/common/http';
 })
 export class TicketPopup {
   constructor(
-
     private http: HttpClient,
     public dialogRef: MatDialogRef<TicketPopup>,
     @Inject(MAT_DIALOG_DATA) public data: any
@@ -27,7 +26,7 @@ export class TicketPopup {
 
   deleteTicket(id: number) {
 
-      this.http.delete(`/api/test/tickets/${id}`)
+      this.http.delete(`http://localhost:8080/api/test/tickets/${id}`)
         .subscribe({
           next: () => {
             this.dialogRef.close(true);

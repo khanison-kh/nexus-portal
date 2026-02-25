@@ -1,10 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Header } from '../../core/layout/header/header';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TicketPopup } from './ticket-popup/ticket-popup';
 import { PopupNewTicket } from './popup-new-ticket/popup-new-ticket';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
 @Component({
   selector: 'gestion-ticket',
@@ -14,7 +13,7 @@ import { HttpClient } from '@angular/common/http';
   imports: [CommonModule, MatDialogModule]
 })
 export class GestionTicket implements OnInit {
-
+  private readonly apiUrl = 'http://localhost:8080/api/test/tickets/all';
   liste: any[] = [];
 
 
@@ -33,7 +32,7 @@ export class GestionTicket implements OnInit {
       params = { status: filtre };
     }
 
-    this.http.get<any[]>('/api/test/tickets/all', { params }).subscribe({
+    this.http.get<any[]>(this.apiUrl, { params }).subscribe({
       next: (data) => {
         this.liste = data.map(ticket => ({
           ...ticket,

@@ -53,7 +53,7 @@ export class PopupNewTicket {
   }
 
   loadTickets() {
-    this.http.get<any[]>('/api/test/tickets/all').subscribe({
+    this.http.get<any[]>(this.apiUrl).subscribe({
       next: (data) => {
         this.liste = data.map(ticket => ({
           ...ticket,
@@ -86,7 +86,7 @@ export class PopupNewTicket {
       course: { id: formValues.courseId }
     };
 
-    this.http.post<any>('/api/test/tickets/add', ticket).subscribe({
+    this.http.post<any>('http://localhost:8080/api/test/tickets/add', ticket).subscribe({
       next: (response) => {
       console.log('Ticket ajouté :', response);
       this.dialogRef.close(true);
