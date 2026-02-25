@@ -1,0 +1,101 @@
+<div class="admin-layout">
+  <app-side-bar class="sidebar-wrapper"></app-side-bar>
+
+  <div class="main-wrapper">
+    <app-header></app-header>
+
+    <div class="content-area">
+      <div class="welcome-header">
+        <h1>Tableau de Bord Admin</h1>
+        <p>Vue d'ensemble de la plateforme Nexus</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+
+        <!-- Card 1: Utilisateurs -->
+        <div class="glass-card stat-card">
+          <div class="card-icon blue">
+            <span class="material-icons">people</span>
+          </div>
+          <div class="card-info">
+            <span class="label">Utilisateurs</span>
+            <span class="value">{{ stats?.activeUsers || 0 }}</span>
+            <div class="sub-stats">
+              <span>{{ stats?.students || 0 }} Étudiants</span>
+              <span>•</span>
+              <span>{{ stats?.teachers || 0 }} Enseignants</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Salles -->
+        <div class="glass-card stat-card">
+          <div class="card-icon green">
+            <span class="material-icons">meeting_room</span>
+          </div>
+          <div class="card-info">
+            <span class="label">Salles</span>
+            <span class="value">{{ stats?.totalRooms || 0 }}</span>
+            <div class="sub-stats">
+              <span title="Taux d'occupation S/M/A">
+                {{ stats?.utilizationRateWeek || 0 }}% /
+                {{ stats?.utilizationRateMonth || 0 }}% /
+                {{ stats?.utilizationRateYear || 0 }}%
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Cours synchronisés -->
+        <div class="glass-card stat-card">
+          <div class="card-icon orange">
+            <span class="material-icons">event_note</span>
+          </div>
+          <div class="card-info">
+            <span class="label">Cours synchronisés</span>
+            <span class="value">{{ stats?.totalCourses || 0 }}</span>
+            <div class="sub-stats">
+              <span>Depuis l'ICS ADE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Tickets -->
+        <div class="glass-card stat-card">
+          <div class="card-icon purple">
+            <span class="material-icons">confirmation_number</span>
+          </div>
+          <div class="card-info">
+            <span class="label">Tickets</span>
+            <span class="value">{{ stats?.totalTickets || 0 }}</span>
+            <div class="sub-stats">
+              <span class="pending">{{ stats?.pendingTickets || 0 }} en attente</span>
+              <span>•</span>
+              <span class="approved">{{ stats?.approvedTickets || 0 }} approuvés</span>
+              <span>•</span>
+              <span class="rejected">{{ stats?.rejectedTickets || 0 }} refusés</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /stats-grid -->
+
+      <!-- Graph Evolution Inscriptions -->
+      <div class="glass-card graph-card">
+        <div class="card-header">
+          <h3>Évolution des Inscriptions ({{ currentYear }})</h3>
+        </div>
+        <div class="chart-container">
+          <canvas baseChart
+            [data]="lineChartData"
+            [options]="lineChartOptions"
+            [type]="'line'"
+            [legend]="lineChartLegend">
+          </canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
