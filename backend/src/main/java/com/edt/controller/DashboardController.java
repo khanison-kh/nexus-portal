@@ -32,7 +32,6 @@ public class DashboardController {
         long teachers = teacherRepository.count();
         long totalTickets = ticketRepository.count();
         
-        // Real Tickets logic
         long modificationTickets = ticketRepository.findAll().stream()
             .filter(t -> t.getType() == com.edt.model.entity.Ticket.TicketType.MODIFICATION)
             .count();
@@ -40,19 +39,15 @@ public class DashboardController {
             .filter(t -> t.getType() == com.edt.model.entity.Ticket.TicketType.CANCELLATION)
             .count();
 
-        // Real Rooms Count
         long totalRooms = locationRepository.count();
 
-        // Utilization Rates (Basic approximation based on event count * duration)
-        // Ideally we query DB for specific time ranges. 
-        // Here we fetch all events and filter in memory for simplicity in this step.
+
         java.util.List<com.edt.model.entity.timetable.TimetableEvent> events = timetableEventRepository.findAll();
         
         double utilizationRateWeek = calculateUtilization(events, 7, totalRooms);
         double utilizationRateMonth = calculateUtilization(events, 30, totalRooms);
         double utilizationRateYear = calculateUtilization(events, 365, totalRooms);
 
-        // Compute evolution (Java-side grouping for simplicity)
         java.util.List<com.edt.model.entity.identity.User> allUsers = userRepository.findAll();
         java.util.Map<String, Long> evolution = allUsers.stream()
             .map(u -> {
@@ -94,11 +89,10 @@ public class DashboardController {
             .mapToLong(e -> java.time.Duration.between(e.getStartAt(), e.getEndAt()).getSeconds())
             .sum();
         
-        // Capacity: Total Rooms * 10 hours/day * days
         long capacitySeconds = totalRooms * 10 * 3600 * days;
         if (capacitySeconds == 0) return 0.0;
 
         double rate = (double) totalDurationSeconds / capacitySeconds * 100;
-        return Math.round(rate * 100.0) / 100.0; // round to 2 decimals
+        return Math.round(rate * 100.0) / 100.0;
     }
 }

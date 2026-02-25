@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-header',
@@ -12,16 +14,37 @@ import { AuthService } from '../services/auth.service';
 export class Header implements OnInit {
   username: string | null = 'Utilisateur';
   role: string | null = 'Guest';
+  pageTitle = 'Tableau de bord';
 
-  constructor(private authService: AuthService) {}
+  private readonly ROUTE_TITLES: Record<string, string> = {
+    '/dashboard':   'Tableau de bord',
+    '/users':       'Gestion des utilisateurs',
+    '/rooms':       'Gestion des salles',
+    '/tickets':     'Gestion des tickets',
+    '/gestionTicket': 'Gestion des tickets',
+  };
+
+  constructor(private authService: AuthService, private router: Router) {}
 
   ngOnInit() {
     const email = this.authService.getUserName();
     if (email) {
-        // Simple heuristic to get a "name" from email (e.g. john.doe@... -> John Doe)
-        this.username = email.split('@')[0].replace('.', ' '); 
+      this.username = email.split('@')[0].replace('.', ' ');
     }
     this.role = this.authService.getUserRole();
+
+    // Set title on first load
+    this.updateTitle(this.router.url);
+
+    // Update on every navigation
+    this.router.events
+      .pipe(filter(e => e instanceof NavigationEnd))
+      .subscribe((e: any) => this.updateTitle(e.urlAfterRedirects));
+  }
+
+  private updateTitle(url: string) {
+    const path = url.split('?')[0];
+    this.pageTitle = this.ROUTE_TITLES[path] ?? 'Application EDT';
   }
 
   logout() {

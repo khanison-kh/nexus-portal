@@ -90,43 +90,35 @@ public class IcsSynchronizationService {
         event.setStartAt(parsed.startAt());
         event.setEndAt(parsed.endAt());
 
-        // Resolve Locations
+        // Resolve Locations — lookup only, no auto-creation
         Set<Location> locations = new HashSet<>();
         if (parsed.locations() != null) {
             for (String locName : parsed.locations()) {
                 if (locName == null || locName.isBlank()) continue;
-                Location location = locationRepository.findByName(locName)
-                        .orElseGet(() -> {
-                            Location newLoc = new Location();
-                            newLoc.setName(locName);
-                            newLoc.setCapacity(0); // Default
-                            return locationRepository.save(newLoc);
-                        });
-                locations.add(location);
+                locationRepository.findByName(locName.trim())
+                        .ifPresentOrElse(
+                            locations::add,
+                            () -> log.debug("Location not found in DB, skipping: '{}'", locName.trim())
+                        );
             }
         }
         event.setLocations(locations);
 
-        // Resolve Teachers
+        // Resolve Teachers — lookup by full name (lastName stores "NOM PRENOM"), no auto-creation
         Set<Teacher> teachers = new HashSet<>();
         if (parsed.teachers() != null) {
             for (String teacherName : parsed.teachers()) {
-                 List<Teacher> found = teacherRepository.findByLastNameIgnoreCase(teacherName);
-                 if (!found.isEmpty()) {
-                     teachers.addAll(found);
-                 } else {
-                     // Auto-create teacher if not found
-                     Teacher newTeacher = new Teacher();
-                     newTeacher.setLastName(teacherName);
-                     newTeacher.setFirstName(""); // Unknown for now
-                     teachers.add(teacherRepository.save(newTeacher));
-                     log.info("Auto-created new teacher: {}", teacherName);
-                 }
+                if (teacherName == null || teacherName.isBlank()) continue;
+                teacherRepository.findByFullName(teacherName.trim())
+                        .ifPresentOrElse(
+                            teachers::add,
+                            () -> log.debug("Teacher not found in DB, skipping: '{}'", teacherName.trim())
+                        );
             }
         }
         event.setTeachers(teachers);
 
-        // Resolve Student Groups
+        // Resolve Student Groups — lookup by enum code, no auto-creation (unchanged)
         Set<StudentGroup> groups = new HashSet<>();
         if (parsed.studentGroups() != null) {
             for (String groupStr : parsed.studentGroups()) {
@@ -144,6 +136,7 @@ public class IcsSynchronizationService {
 
         timetableEventRepository.save(event);
     }
+
 
     /**
      * One-time discovery method to map ADE IDs to database entities.
