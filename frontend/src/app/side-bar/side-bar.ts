@@ -33,7 +33,8 @@ export class SideBar implements OnInit {
         { label: 'Accueil',        link: '/dashboard' },
         { label: 'Utilisateurs',   link: '/users' },
         { label: 'Salles',         link: '/rooms' },
-        { label: 'Notifications',  link: '/notifications' }
+        { label: 'Notifications',  link: '/notifications' },
+        { label: 'Paramètres',     link: '/settings' }
       ];
     } else if (role === 'TEACHER') {
       this.menuItems = [

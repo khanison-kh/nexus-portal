@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: 'users', loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent), canActivate: [AuthGuard] },
   { path: 'rooms', loadComponent: () => import('./pages/rooms/rooms.component').then(m => m.RoomsComponent), canActivate: [AuthGuard] },
   { path: 'tickets', loadComponent: () => import('./pages/tickets/tickets.component').then(m => m.TicketsComponent), canActivate: [AuthGuard] },
+  { path: 'settings', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent), canActivate: [AuthGuard] },
   { path: 'gestionTicket', component: GestionTicket },
   { path: '**', redirectTo: '' }
 ];

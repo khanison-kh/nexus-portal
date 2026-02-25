@@ -17,11 +17,12 @@ export class Header implements OnInit {
   pageTitle = 'Tableau de bord';
 
   private readonly ROUTE_TITLES: Record<string, string> = {
-    '/dashboard':   'Tableau de bord',
-    '/users':       'Gestion des utilisateurs',
-    '/rooms':       'Gestion des salles',
-    '/tickets':     'Gestion des tickets',
+    '/dashboard':     'Tableau de bord',
+    '/users':         'Gestion des utilisateurs',
+    '/rooms':         'Gestion des salles',
+    '/tickets':       'Gestion des tickets',
     '/gestionTicket': 'Gestion des tickets',
+    '/settings':      'Paramètres',
   };
 
   constructor(private authService: AuthService, private router: Router) {}
