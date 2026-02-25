@@ -77,7 +77,7 @@ export class PopupNewTicket {
 
     const ticket = {
       status: formValues.status,
-      modification_type: formValues.type,
+      modificationType: formValues.type,
       description: formValues.description,
       request_reason: formValues.motif,
       createdAt: formValues.createDate,

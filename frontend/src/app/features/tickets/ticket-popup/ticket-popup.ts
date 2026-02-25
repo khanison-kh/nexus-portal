@@ -25,7 +25,6 @@ export class TicketPopup {
   }
 
   deleteTicket(id: number) {
-
       this.http.delete(`http://localhost:8080/api/test/tickets/${id}`)
         .subscribe({
           next: () => {
