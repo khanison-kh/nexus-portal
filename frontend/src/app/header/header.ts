@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../core/auth/services/auth';
 import { filter } from 'rxjs/operators';
 
 @Component({

@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RoomService, RoomDto, ImportReport } from '../../services/room.service';
+import { RoomService, RoomDto, ImportReport } from '../../core/auth/services/room.service';
 import { Header } from '../../header/header';
 import { SideBar } from '../../side-bar/side-bar';
 
