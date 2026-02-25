@@ -54,35 +54,9 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load dashboard stats', err);
-        // Fallback mock data
-        this.stats = {
-            activeUsers: 42,
-            students: 35,
-            teachers: 5,
-            totalTickets: 12,
-            modificationTickets: 8,
-            cancellationTickets: 4,
-            userEvolution: this.generateMockEvolution(),
-            totalRooms: 10,
-            utilizationRateWeek: 65.5,
-            utilizationRateMonth: 72.3,
-            utilizationRateYear: 68.9
-        };
-        this.updateChart(this.stats.userEvolution);
+        // On garde stats à null → le template affiche 0 pour toutes les valeurs
       }
     });
-  }
-
-  generateMockEvolution(): { [key: string]: number } {
-    const data: { [key: string]: number } = {};
-    const today = new Date();
-    for (let i = 5; i >= 0; i--) {
-        const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-        const key = d.toISOString().split('T')[0];
-        // Generate a random increasing number based on month index
-        data[key] = 10 + ((5 - i) * 8) + Math.floor(Math.random() * 5); 
-    }
-    return data;
   }
 
   updateChart(evolution: { [key: string]: number }) {

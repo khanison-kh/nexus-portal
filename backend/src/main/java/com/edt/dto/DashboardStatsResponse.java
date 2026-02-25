@@ -16,7 +16,11 @@ public class DashboardStatsResponse {
     private long totalTickets;
     private long modificationTickets;
     private long cancellationTickets;
+    private long pendingTickets;
+    private long approvedTickets;
+    private long rejectedTickets;
     private long totalRooms;
+    private long totalCourses;
     private double utilizationRateWeek;
     private double utilizationRateMonth;
     private double utilizationRateYear;

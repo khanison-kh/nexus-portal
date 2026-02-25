@@ -32,14 +32,25 @@ public class DashboardController {
         long teachers = teacherRepository.count();
         long totalTickets = ticketRepository.count();
         
-        long modificationTickets = ticketRepository.findAll().stream()
+        java.util.List<com.edt.model.entity.Ticket> allTickets = ticketRepository.findAll();
+        long modificationTickets = allTickets.stream()
             .filter(t -> t.getType() == com.edt.model.entity.Ticket.TicketType.MODIFICATION)
             .count();
-        long cancellationTickets = ticketRepository.findAll().stream()
+        long cancellationTickets = allTickets.stream()
             .filter(t -> t.getType() == com.edt.model.entity.Ticket.TicketType.CANCELLATION)
+            .count();
+        long pendingTickets = allTickets.stream()
+            .filter(t -> t.getStatus() == com.edt.model.entity.Ticket.TicketStatus.PENDING)
+            .count();
+        long approvedTickets = allTickets.stream()
+            .filter(t -> t.getStatus() == com.edt.model.entity.Ticket.TicketStatus.APPROVED)
+            .count();
+        long rejectedTickets = allTickets.stream()
+            .filter(t -> t.getStatus() == com.edt.model.entity.Ticket.TicketStatus.REJECTED)
             .count();
 
         long totalRooms = locationRepository.count();
+        long totalCourses = timetableEventRepository.count();
 
 
         java.util.List<com.edt.model.entity.timetable.TimetableEvent> events = timetableEventRepository.findAll();
@@ -68,7 +79,11 @@ public class DashboardController {
                 .totalTickets(totalTickets)
                 .modificationTickets(modificationTickets)
                 .cancellationTickets(cancellationTickets)
+                .pendingTickets(pendingTickets)
+                .approvedTickets(approvedTickets)
+                .rejectedTickets(rejectedTickets)
                 .totalRooms(totalRooms)
+                .totalCourses(totalCourses)
                 .utilizationRateWeek(utilizationRateWeek)
                 .utilizationRateMonth(utilizationRateMonth)
                 .utilizationRateYear(utilizationRateYear)
