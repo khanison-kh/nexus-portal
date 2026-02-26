@@ -3,13 +3,14 @@ import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 
 
 @Component({
   selector: 'ticket-popup',
   standalone: true,
 
-  imports: [MatDialogModule, MatIconModule],
+  imports: [MatDialogModule, MatIconModule, CommonModule],
   templateUrl: 'ticket-popup.html',
   styleUrl: './ticket-popup.css',
 })

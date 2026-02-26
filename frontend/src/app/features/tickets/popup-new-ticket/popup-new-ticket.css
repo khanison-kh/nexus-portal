@@ -104,6 +104,8 @@ mat-dialog-content
   padding: 20px;
   border: #C10F0F 1px solid;
   border-radius: 10px;
+  display: flex;
+  flex-direction: row;
 }
 
 .creneauAModifier h1
@@ -251,5 +253,6 @@ input, select
 
 .listeCreneau li p img:nth-child(2)
 {
-  margin-left: 5px;
+  margin-left: 5px;;
 }
+
