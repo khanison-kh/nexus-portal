@@ -30,24 +30,24 @@ export class SideBar implements OnInit {
   setMenu(role: string | null) {
     if (role === 'ADMINISTRATOR') {
       this.menuItems = [
-        { label: 'Accueil',        link: '/dashboard' },
-        { label: 'Utilisateurs',   link: '/users' },
-        { label: 'Salles',         link: '/rooms' },
-        { label: 'Notifications',  link: '/notifications' },
-        { label: 'Paramètres',     link: '/settings' }
+        { label: 'Accueil',          link: '/dashboard' },
+        { label: 'Emploi du temps',  link: '/edt' },
+        { label: 'Utilisateurs',     link: '/users' },
+        { label: 'Salles',           link: '/rooms' },
+        { label: 'Notifications',    link: '/dashboard' },
+        { label: 'Paramètres',       link: '/settings' }
       ];
     } else if (role === 'TEACHER') {
       this.menuItems = [
-        { label: 'Accueil',           link: '/dashboard' },
-        { label: 'Emploi du temps',   link: '/schedule' },
-        { label: 'Tickets',           link: '/tickets' },
-        { label: 'Notifications',     link: '/notifications' }
+        { label: 'Accueil',          link: '/dashboard' },
+        { label: 'Emploi du temps',  link: '/edt' },
+        { label: 'Notifications',    link: '/dashboard' }
       ];
     } else if (role === 'STUDENT') {
       this.menuItems = [
-        { label: 'Accueil',           link: '/dashboard' },
-        { label: 'Emploi du temps',   link: '/schedule' },
-        { label: 'Notifications',     link: '/notifications' }
+        { label: 'Accueil',          link: '/dashboard' },
+        { label: 'Emploi du temps',  link: '/edt' },
+        { label: 'Notifications',    link: '/dashboard' }
       ];
     } else {
       this.menuItems = [

@@ -30,12 +30,12 @@ export class Sidebar implements OnInit {
   userRole: string | null = null;
 
   private allMenuItems: MenuItem[] = [
-    { label: 'Accueil', link: '/dashboard', roles: ROLES.ALL_AUTHENTICATED },
-    { label: 'Emploi du temps', link: '/edt', roles: ROLES.ALL_AUTHENTICATED },
-    { label: 'Utilisateurs', link: '/users', roles: [ROLES.ADMIN] },
-    { label: 'Salles', link: '/rooms', roles: [ROLES.ADMIN] },
-    { label: 'Tickets', link: '/tickets', roles: ROLES.STAFF },
-    { label: 'Notifications', link: '/notifications', roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Accueil',         link: '/dashboard', roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Emploi du temps', link: '/edt',       roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Utilisateurs',    link: '/users',     roles: [ROLES.ADMIN] },
+    { label: 'Salles',          link: '/rooms',     roles: [ROLES.ADMIN] },
+    { label: 'Notifications',   link: '/dashboard', roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Paramètres',      link: '/settings',  roles: [ROLES.ADMIN] },
   ];
 
   constructor(private authService: AuthService) {}
