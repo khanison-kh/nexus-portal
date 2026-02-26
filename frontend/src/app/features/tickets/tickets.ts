@@ -46,6 +46,22 @@ export class GestionTicket implements OnInit {
     });
   }
 
+  get totalCount(): number {
+    return this.liste.length;
+  }
+
+  get pendingCount(): number {
+    return this.liste.filter(t => t.status === 'PENDING').length;
+  }
+
+  get approvedCount(): number {
+    return this.liste.filter(t => t.status === 'APPROVED').length;
+  }
+
+  get rejectedCount(): number {
+    return this.liste.filter(t => t.status === 'REJECTED').length;
+  }
+
   openPopupTicket(value: any) {
     console.log('Ouverture de la popup pour le ticket :', value);
     const dialogRef = this.dialog.open(TicketPopup, {
@@ -86,7 +102,7 @@ export class GestionTicket implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        console.log('Popup fermée avec succès, on recharge les tickets');
+        console.log('Popup fermée avec succès, on recharge les tickets', result);
         this.loadTickets();
       }
     });
