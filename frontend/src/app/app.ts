@@ -19,11 +19,16 @@ export class App {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: any) => {
-        const url = event.url;
+        const url = event.urlAfterRedirects || event.url;
         this.showHeaderAndSidebar = !(
           url === '/' ||
           url.includes('/login') ||
-          url.includes('/register')
+          url.includes('/register') ||
+          url.includes('/dashboard') ||
+          url.includes('/users') ||
+          url.includes('/rooms') ||
+          url.includes('/tickets') ||
+          url.includes('/settings')
         );
       });
   }

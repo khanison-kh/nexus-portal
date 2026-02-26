@@ -1,0 +1,93 @@
+<section class="popup-ticket">
+  <div class="header-popup">
+    <div>
+      <img src="icons8-ticket-96.png" alt="Logo">
+      <h1 mat-dialog-title>Ajouter un ticket</h1>
+    </div>
+    <mat-dialog-actions align="start">
+      <button mat-icon-button (click)="close()" aria-label="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-dialog-actions>
+  </div>
+  <mat-dialog-content>
+    <div class="emploieDuTemp">
+      <p>Emploie du temp</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="ajouterTicket()">
+      <div class="creationTicket">
+        <div>
+          <label for="type">Type</label>
+          <select formControlName="type" id="type" name="type" class="typeMotif">
+            <option value="RESCHEDULING">Modification créneau</option>
+            <option value="DESCHEDULING">Annulation créneau</option>
+            <option value="ROOM_CHANGE">Changement de salle</option>
+            <option value="SCHEDULING">Ajout créneau</option>
+          </select>
+
+          <label for="motif">motif</label>
+          <input formControlName="motif" type="text" id="motif" name="motif" class="typeMotif" />
+        </div>
+
+        <div *ngIf="shouldShowCreneauAModifier()">
+          <div class="creneauAModifier">
+            <h1>Horraire a modifier</h1>
+
+            <label for="date">Date</label>
+            <input type="date" id="date" formControlName="date" (change)="onCreneauChange()" />
+
+            <label for="creneau">Créneau</label>
+            <select id="creneau" formControlName="creneau" (change)="onCreneauChange()">
+              <option value="8H-10H">8H-10H</option>
+              <option value="10H-12H">10H-12H</option>
+              <option value="14H-16H">14H-16H</option>
+              <option value="16H-18H">16H-18H</option>
+            </select>
+
+            <ul class="listeCreneau">
+              <li *ngFor="let item of listeToMove" [class.selected]="item.selected" (click)="selectCreneau(item)">
+                <p>{{ item.summary }}</p>
+                <p>{{ item.locations }}</p>
+                <p>{{ item.teachers }}</p>
+                <p>{{ item.studentGroups }}</p>
+                <p>{{ item.startAt }}</p>
+                <p>{{ item.endAt }}</p>
+              </li>
+            </ul>
+
+          </div>
+        </div>
+
+        <div *ngIf="shouldShowHorraireDisponible()">
+          <div class="horraire-disponible">
+            <h1>Horraire disponible</h1>
+
+            <div *ngIf="form.get('type')?.value != 'ROOM_CHANGE'">
+              <label for="dateDebut">Date début</label>
+              <input type="date" id="dateDebut" formControlName="dateDebut" (change)="getFreeSlots()" />
+              <label for="dateFin">Date fin</label>
+              <input type="date" id="dateFin" formControlName="dateFin" (change)="getFreeSlots()" />
+            </div>
+
+            <ul class="listeCreneau">
+              <li *ngFor="let item of listeMoveTo" [class.selected]="item.selected" (click)="selectSlot(item)">
+                <p>{{ item.locationName }}</p>
+                <p>{{ item.start }}</p>
+                <p>{{ item.end }}</p>
+              </li>
+            </ul>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="bouton">
+        <button id="enregistrer" type="submit">
+          <img src="icons8-save-100.png">Enregistrer
+        </button>
+        <button id="annuler" type="button" (click)="close()"><img src="icons8-multiplier-100.png">Annuler</button>
+      </div>
+    </form>
+  </mat-dialog-content>
+</section>

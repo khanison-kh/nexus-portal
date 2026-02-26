@@ -1,6 +1,7 @@
 package com.edt.controller;
 
 import com.edt.model.entity.Ticket;
+
 import com.edt.service.TicketService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,5 +79,6 @@ public class TicketController
         service.delete(id);
         log.info("Ticket {} deleted", id);
         return ResponseEntity.noContent().build();
+
     }
 }

@@ -137,7 +137,7 @@ export class Edt implements OnInit {
           summary: event.summary,
           teachers: event.teachers,
           studentGroups: event.studentGroups,
-          locations: event.locations,
+          rooms: event.rooms,
           startAt: event.startAt,
           endAt: event.endAt,
         });

@@ -1,0 +1,130 @@
+<div class="admin-layout">
+  <app-side-bar class="sidebar-wrapper"></app-side-bar>
+
+  <div class="main-wrapper">
+    <app-header></app-header>
+    <div class="content-area">
+
+      <div class="settings-page-header">
+        <div>
+          <h1><span class="material-icons">settings</span> Paramètres</h1>
+          <p>Configuration générale de l'application</p>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="state-message" *ngIf="isLoading">
+        <span class="material-icons spinning">sync</span> Chargement...
+      </div>
+      <div class="state-message error" *ngIf="!isLoading && hasError">
+        <span class="material-icons">error_outline</span> Impossible de charger les paramètres.
+      </div>
+
+      <!-- Toast success -->
+      <div class="toast success" *ngIf="successMessage">
+        <span class="material-icons">check_circle</span> {{ successMessage }}
+      </div>
+      <div class="toast error-toast" *ngIf="errorMessage">
+        <span class="material-icons">error_outline</span> {{ errorMessage }}
+      </div>
+
+      <div class="settings-grid" *ngIf="!isLoading && !hasError">
+
+        <!-- Section: Comptes -->
+        <div class="settings-card glass-card">
+          <div class="card-header">
+            <span class="material-icons section-icon blue">lock</span>
+            <div>
+              <h2>Sécurité des comptes</h2>
+              <p>Paramètres appliqués lors de la création ou de l'import d'utilisateurs</p>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label class="setting-label">Mot de passe par défaut</label>
+              <span class="setting-desc">{{ getDescription('default_password') }}</span>
+            </div>
+            <div class="setting-control password-control">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                class="setting-input"
+                [(ngModel)]="form.default_password"
+                placeholder="Mot de passe"
+                autocomplete="new-password">
+              <button class="toggle-pw" (click)="showPassword = !showPassword" title="Afficher/masquer">
+                <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label class="setting-label">Nombre max de contraintes enseignant</label>
+              <span class="setting-desc">{{ getDescription('max_teacher_constraints') }}</span>
+            </div>
+            <div class="setting-control">
+              <input type="number" class="setting-input small"
+                [(ngModel)]="form.max_teacher_constraints"
+                min="0" max="100" placeholder="5">
+              <span class="unit-label">contraintes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Emploi du temps -->
+        <div class="settings-card glass-card">
+          <div class="card-header">
+            <span class="material-icons section-icon orange">schedule</span>
+            <div>
+              <h2>Emploi du temps</h2>
+              <p>Plage horaire affichée dans les vues de planning</p>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label class="setting-label">Heure de début</label>
+              <span class="setting-desc">{{ getDescription('schedule_start_hour') }}</span>
+            </div>
+            <div class="setting-control">
+              <select class="setting-select" [(ngModel)]="form.schedule_start_hour">
+                <option *ngFor="let h of hours" [value]="h.toString()">{{ formatHour(h) }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label class="setting-label">Heure de fin</label>
+              <span class="setting-desc">{{ getDescription('schedule_end_hour') }}</span>
+            </div>
+            <div class="setting-control">
+              <select class="setting-select" [(ngModel)]="form.schedule_end_hour">
+                <option *ngFor="let h of hours" [value]="h.toString()">{{ formatHour(h) }}</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Aperçu visuel de la plage -->
+          <div class="timeline-preview">
+            <span class="material-icons" style="color:#64748b;font-size:18px">info_outline</span>
+            <span>Aperçu : <strong>{{ formatHour(+form.schedule_start_hour) }}</strong> → <strong>{{ formatHour(+form.schedule_end_hour) }}</strong>
+              ({{ +form.schedule_end_hour - +form.schedule_start_hour }}h de planning affiché)</span>
+          </div>
+        </div>
+
+      </div><!-- /settings-grid -->
+
+      <!-- Save button -->
+      <div class="save-bar" *ngIf="!isLoading && !hasError">
+        <button class="btn-save" (click)="save()" [disabled]="saveLoading">
+          <span class="material-icons spinning" *ngIf="saveLoading">sync</span>
+          <span class="material-icons" *ngIf="!saveLoading">save</span>
+          {{ saveLoading ? 'Enregistrement...' : 'Enregistrer les paramètres' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

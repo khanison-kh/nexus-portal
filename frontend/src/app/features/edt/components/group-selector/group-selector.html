@@ -1,14 +1,37 @@
 <div class="group-selector">
   <div class="dropdown">
-    <input
-      type="text"
-      class="group-search-input"
-      placeholder="Rechercher un groupe"
-      [ngModel]="searchTerm()"
-      (ngModelChange)="searchTerm.set($event)"
-      (focus)="openDropdown()"
-      (click)="openDropdown()"
-    />
+    <div class="search-container">
+      <div class="input-wrapper">
+        <input
+          type="text"
+          class="group-search-input"
+          placeholder="Rechercher un groupe"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          (focus)="openDropdown()"
+          (click)="openDropdown()"
+        />
+        @if (searchTerm()) {
+          <button
+            type="button"
+            class="clear-input-btn"
+            (click)="clearSearch()"
+            title="Effacer la recherche"
+          >
+            <mat-icon class="clear-input-icon" aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="clear-btn"
+        (click)="onClearGroups()"
+        [disabled]="selectedGroupsList().length === 0"
+        title="Effacer tout"
+      >
+        <mat-icon class="btn-icon" aria-hidden="true">delete</mat-icon>
+      </button>
+    </div>
 
     @if (dropdownOpen()) {
       <div class="dropdown-panel">
@@ -77,9 +100,6 @@
           <mat-icon class="badge-icon" aria-hidden="true">close</mat-icon>
         </button>
       }
-      <button type="button" class="clear-btn" (click)="onClearGroups()" title="Effacer tout">
-        <mat-icon class="btn-icon" aria-hidden="true">delete</mat-icon>
-      </button>
     </div>
   }
 </div>

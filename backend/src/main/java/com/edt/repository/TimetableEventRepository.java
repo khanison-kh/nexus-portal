@@ -36,4 +36,5 @@ public interface TimetableEventRepository extends JpaRepository<TimetableEvent, 
             Instant start,
             Instant end
     );
+
 }

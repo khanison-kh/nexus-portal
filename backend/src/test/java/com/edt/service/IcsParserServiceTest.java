@@ -51,7 +51,7 @@ class IcsParserServiceTest {
         ParsedEvent event = events.get(0);
         assertEquals("ADE6050726f6a6574323032352d323032362d32373535312d302d30", event.icsUid());
         assertEquals("R5.03 Communication TPB", event.summary());
-        assertEquals(List.of("040"), event.locations());
+        assertEquals(List.of("040"), event.rooms());
         assertEquals(Instant.parse("2025-09-22T08:00:00Z"), event.startAt());
         assertEquals(Instant.parse("2025-09-22T10:00:00Z"), event.endAt());
         assertEquals(List.of("MARTIN DUPONT"), event.teachers());
@@ -99,7 +99,7 @@ class IcsParserServiceTest {
         List<ParsedEvent> events = parseIcs(ics);
 
         ParsedEvent event = events.get(0);
-        assertTrue(event.locations().isEmpty());
+        assertTrue(event.rooms().isEmpty());
         assertTrue(event.teachers().isEmpty());
         assertTrue(event.studentGroups().isEmpty());
     }
@@ -119,8 +119,8 @@ class IcsParserServiceTest {
     }
 
     @Test
-    @DisplayName("Should parse multiple locations")
-    void shouldParseMultipleLocations() throws Exception {
+    @DisplayName("Should parse multiple rooms")
+    void shouldParseMultipleRooms() throws Exception {
         String ics = """
             BEGIN:VCALENDAR
             VERSION:2.0
@@ -136,7 +136,7 @@ class IcsParserServiceTest {
 
         List<ParsedEvent> events = parseIcs(ics);
 
-        assertEquals(List.of("H21", "H20", "S25"), events.get(0).locations());
+        assertEquals(List.of("H21", "H20", "S25"), events.get(0).rooms());
     }
 
     @Test

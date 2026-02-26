@@ -8,12 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.edt.dto.RoomFreeSlotDto;
-import com.edt.repository.LocationRepository;
+import com.edt.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 
 import com.edt.dto.TimetableEventDto;
+import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.academics.Teacher;
-import com.edt.model.entity.location.Location;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
 import com.edt.repository.TimetableEventRepository;
@@ -25,7 +25,7 @@ import lombok.RequiredArgsConstructor;
 public class TimetableEventService {
 
     private final TimetableEventRepository timetableEventRepository;
-    private final LocationRepository locationRepository;
+    private final RoomRepository locationRepository;
 
     public List<TimetableEventDto> getEventsForGroupAndWeek(StudentGroupCode groupCode, LocalDate weekStart) {
         Instant start = weekStart.atStartOfDay(ZoneId.systemDefault()).toInstant();
@@ -38,8 +38,8 @@ public class TimetableEventService {
     }
 
     private TimetableEventDto toDto(TimetableEvent event) {
-        List<String> locations = event.getLocations().stream()
-            .map(Location::getName)
+        List<String> rooms = event.getRooms().stream()
+            .map(Room::getName)
             .sorted()
             .toList();
 
@@ -59,7 +59,7 @@ public class TimetableEventService {
             event.getSummary(),
             event.getStartAt(),
             event.getEndAt(),
-            locations,
+            rooms,
             teachers,
             studentGroups
         );
@@ -99,15 +99,14 @@ public class TimetableEventService {
 
         ZoneId zone = ZoneId.systemDefault();
 
-        // Valeurs par défaut si null
         if (startTime == null) {
-            startTime = LocalTime.MIN; // 00:00
+            startTime = LocalTime.MIN;
         }
         if (endTime == null) {
-            endTime = LocalTime.MAX; // 23:59:59
+            endTime = LocalTime.MAX;
         }
 
-        List<Location> locations = locationRepository.findAll();
+        List<Room> locations = locationRepository.findAll();
         List<RoomFreeSlotDto> result = new ArrayList<>();
 
         List<LocalTime[]> preferredSlots = List.of(
@@ -127,7 +126,7 @@ public class TimetableEventService {
 
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
 
-            for (Location location : locations) {
+            for (Room location : locations) {
 
                 Instant dayStart = date.atStartOfDay(zone).toInstant();
                 Instant dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant();
@@ -137,7 +136,6 @@ public class TimetableEventService {
                                 location.getId(), dayStart, dayEnd
                         );
 
-                // 🔎 On filtre les slots selon la plage horaire demandée
                 checkAndAddSlots(date, location,
                         filterSlots(morningSlots, startTime, endTime),
                         events, result, zone);
@@ -172,7 +170,7 @@ public class TimetableEventService {
 
     private boolean checkAndAddSlots(
             LocalDate date,
-            Location location,
+            Room location,
             List<LocalTime[]> slots,
             List<TimetableEvent> events,
             List<RoomFreeSlotDto> result,

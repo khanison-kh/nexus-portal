@@ -213,4 +213,6 @@ buildNumber.properties
 ### dotenv ###
 .env
 
+exports/
+
 # End of https://www.toptal.com/developers/gitignore/api/maven,angular,visualstudiocode,intellij,java

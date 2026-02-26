@@ -15,10 +15,9 @@
 
 .timetable-header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   padding: 0.4rem 0.4rem;
-  gap: 16px;
+  gap: 32px;
 }
 
 .timetable {

@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import com.edt.dto.RoomFreeSlotDto;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -21,7 +22,7 @@ import com.edt.service.TimetableEventService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/test/timetable")
+@RequestMapping("/api/timetable")
 @RequiredArgsConstructor
 @CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
 public class TimetableController {

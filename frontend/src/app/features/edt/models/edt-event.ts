@@ -4,7 +4,7 @@ export interface EdtEvent {
   summary: string;
   startAt: string;
   endAt: string;
-  locations: string[];
+  rooms: string[];
   teachers: string[];
   studentGroups: string[];
   overlapIndex?: number;

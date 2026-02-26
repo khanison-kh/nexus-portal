@@ -1,40 +1,52 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth-guard';
+import { LoginComponent } from './core/auth/pages/login/login.component';
+import { RegisterComponent } from './core/auth/pages/register/register.component';
+import { Landing } from './core/layout/landing/landing';
+import { Dashboard } from './features/dashboard/dashboard';
 
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./core/layout/landing/landing').then((m) => m.Landing),
+    component: Landing,
   },
   {
     path: 'login',
-    loadComponent: () =>
-      import('./core/auth/pages/login/login.component').then((m) => m.LoginComponent),
+    component: LoginComponent,
   },
   {
     path: 'register',
-    loadComponent: () =>
-      import('./core/auth/pages/register/register.component').then((m) => m.RegisterComponent),
+    component: RegisterComponent,
   },
   {
     path: 'dashboard',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+    title: 'Nexus Portal - Dashboard',
+    component: Dashboard,
   },
   {
     path: 'tickets',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/tickets/tickets').then((m) => m.GestionTicket),
+    loadComponent: () =>
+      import('./pages/tickets/tickets').then((m) => m.GestionTicket),
+  },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
   },
   {
     path: 'edt',
     canActivate: [authGuard],
+    title: 'Nexus Portal - EDT',
     loadComponent: () => import('./features/edt/edt').then((m) => m.Edt),
   },
   {
-    path: 'sidebar',
+    path: 'statistiques',
     canActivate: [authGuard],
-    loadComponent: () => import('./core/layout/sidebar/sidebar').then((m) => m.Sidebar),
+    title: 'Nexus Portal - Statistiques',
+    loadComponent: () => import('./features/statistics/statistics').then((m) => m.Statistics),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];

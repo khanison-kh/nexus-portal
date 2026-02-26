@@ -18,9 +18,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.edt.dto.TimetableEventDto;
+import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.academics.StudentGroup;
 import com.edt.model.entity.academics.Teacher;
-import com.edt.model.entity.location.Location;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
 import com.edt.repository.LocationRepository;
@@ -75,11 +75,11 @@ class TimetableEventServiceTest {
         event.setStartAt(Instant.parse("2026-02-02T08:00:00Z"));
         event.setEndAt(Instant.parse("2026-02-02T10:00:00Z"));
 
-        Location locB = new Location();
+        Room locB = new Room();
         locB.setName("B201");
-        Location locA = new Location();
+        Room locA = new Room();
         locA.setName("A101");
-        event.setLocations(Set.of(locB, locA));
+        event.setRooms(Set.of(locB, locA));
 
         Teacher teacherB = new Teacher();
         teacherB.setFirstName("Bob");
@@ -109,7 +109,7 @@ class TimetableEventServiceTest {
         assertEquals(1, result.size());
         TimetableEventDto dto = result.get(0);
         assertEquals("ics-10", dto.icsUid());
-        assertEquals(List.of("A101", "B201"), dto.locations());
+        assertEquals(List.of("A101", "B201"), dto.rooms());
         assertEquals(List.of("Alice Dupont", "Bob Martin"), dto.teachers());
         assertEquals(List.of("G1S1A", "G1S1B"), dto.studentGroups());
     }
@@ -129,7 +129,7 @@ class TimetableEventServiceTest {
         teacher.setFirstName(null);
         teacher.setLastName("Dupont");
         event.setTeachers(Set.of(teacher));
-        event.setLocations(Set.of());
+        event.setRooms(Set.of());
         event.setStudentGroups(Set.of());
 
         when(repository.findByStudentGroups_CodeAndStartAtBetween(

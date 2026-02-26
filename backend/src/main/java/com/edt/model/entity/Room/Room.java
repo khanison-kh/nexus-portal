@@ -1,4 +1,4 @@
-package com.edt.model.entity.location;
+package com.edt.model.entity.Room;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,22 +18,20 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Entity
 @Table(name = "edt_rooms")
-public class Location {
+public class Room {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String name;
-    
+
+    private Integer capacity;
+
     @jakarta.persistence.Column(name = "ade_resource_id")
     private Integer adeResourceId;
-
-    private int capacity;
 
     @Enumerated(EnumType.STRING)
     private RoomType type;
 
-    public enum RoomType {
-        STANDARD, COMPUTER, AMPHI, OTHER
-    }
+
 }
