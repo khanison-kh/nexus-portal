@@ -1,101 +1,84 @@
 package com.edt.controller;
 
 import com.edt.model.entity.Ticket;
-import com.edt.model.entity.Ticket.TicketStatus;
-import com.edt.model.entity.Ticket.TicketType;
-import com.edt.repository.TicketRepository;
-import com.edt.repository.UserRepository;
+
+import com.edt.service.TicketService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 @RestController
-@RequestMapping("/api/tickets")
-@CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
-public class TicketController {
+@RequestMapping("/api/test/tickets")
+@CrossOrigin(origins = {"http://localhost:4200/", "http://localhost/", "http://localhost:80"})
+public class TicketController
+{
+    private static final Logger log = LoggerFactory.getLogger(TicketController.class);
+    private final TicketService service;
 
-    private final TicketRepository ticketRepository;
-    private final UserRepository userRepository;
-
-    public TicketController(TicketRepository ticketRepository, UserRepository userRepository) {
-        this.ticketRepository = ticketRepository;
-        this.userRepository = userRepository;
+    public TicketController(TicketService service) {
+        this.service = service;
     }
 
-    // ---------------------------------------------------------------
-    // GET /api/tickets — Liste tous les tickets
-    // ---------------------------------------------------------------
-    @GetMapping
-    public ResponseEntity<List<Ticket>> getAllTickets() {
-        return ResponseEntity.ok(ticketRepository.findAll());
+    @GetMapping(value = "/all")
+    public List<Ticket> getAll(
+            @RequestParam(required = false) Ticket.TicketStatus status,
+            @RequestParam(required = false) Ticket.ModificationType modificationType
+    ) {
+        log.info("Request: get tickets with filters status={} modificationType={}", status, modificationType);
+        return service.getFiltered(status, modificationType);
     }
 
-    // ---------------------------------------------------------------
-    // POST /api/tickets — Créer un ticket
-    // ---------------------------------------------------------------
-    @PostMapping
-    public ResponseEntity<?> createTicket(@RequestBody Map<String, Object> body) {
-        String description = (String) body.get("description");
-        if (description == null || description.isBlank())
-            return ResponseEntity.badRequest().body("La description est obligatoire.");
+    @GetMapping("/{id}")
+    public ResponseEntity<Ticket> getById(@PathVariable Long id)
+    {
+        log.info("Request: get ticket with id {}", id);
 
-        Ticket ticket = new Ticket();
-        ticket.setDescription(description.trim());
-        ticket.setStatus(parseStatus((String) body.get("status"), TicketStatus.PENDING));
-        ticket.setType(parseType((String) body.get("type"), TicketType.OTHER));
-        ticket.setCreatedAt(LocalDateTime.now());
-
-        // Optional: link to author
-        if (body.get("authorId") != null) {
-            try {
-                Long authorId = Long.parseLong(body.get("authorId").toString());
-                userRepository.findById(authorId).ifPresent(ticket::setAuthor);
-            } catch (NumberFormatException ignored) {}
-        }
-
-        return ResponseEntity.status(201).body(ticketRepository.save(ticket));
+        return service.getById(id)
+                .map(ticket -> {
+                    log.debug("Ticket found: {}", id);
+                    return ResponseEntity.ok(ticket);
+                })
+                .orElseGet(() -> {
+                    log.warn("Ticket {} not found", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
-    // ---------------------------------------------------------------
-    // PUT /api/tickets/{id} — Modifier un ticket
-    // ---------------------------------------------------------------
+    @PostMapping(value = "/add")
+    public ResponseEntity<Ticket> create(@RequestBody Ticket ticket) {
+        log.info("Request: create ticket");
+        log.debug("Value: {}", ticket);
+        Ticket savedTicket = service.create(ticket);
+        log.info("Ticket created with id {}", savedTicket.getId());
+        return new ResponseEntity<>(savedTicket, HttpStatus.CREATED);
+    }
+
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateTicket(@PathVariable Long id, @RequestBody Map<String, Object> body) {
-        Ticket ticket = ticketRepository.findById(id).orElse(null);
-        if (ticket == null) return ResponseEntity.notFound().build();
+    public ResponseEntity<Ticket> update(@PathVariable Long id, @RequestBody Ticket ticket) {
+        log.info("Request: update ticket {}", id);
+        log.debug("Value: {}", ticket);
 
-        if (body.containsKey("description")) ticket.setDescription(((String) body.get("description")).trim());
-        if (body.containsKey("status"))      ticket.setStatus(parseStatus((String) body.get("status"), ticket.getStatus()));
-        if (body.containsKey("type"))        ticket.setType(parseType((String) body.get("type"), ticket.getType()));
-
-        return ResponseEntity.ok(ticketRepository.save(ticket));
+        return service.update(id, ticket)
+                .map(updated -> {
+                    log.info("Ticket {} updated", id);
+                    return ResponseEntity.ok(updated);
+                })
+                .orElseGet(() -> {
+                    log.warn("Cannot update: ticket {} not found", id);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
-    // ---------------------------------------------------------------
-    // DELETE /api/tickets/{id} — Supprimer un ticket
-    // ---------------------------------------------------------------
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteTicket(@PathVariable Long id) {
-        if (!ticketRepository.existsById(id)) return ResponseEntity.notFound().build();
-        ticketRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("message", "Ticket supprimé."));
-    }
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        log.info("Request: delete ticket {}", id);
+        service.delete(id);
+        log.info("Ticket {} deleted", id);
+        return ResponseEntity.noContent().build();
 
-    // ---------------------------------------------------------------
-    // Helpers
-    // ---------------------------------------------------------------
-    private static TicketStatus parseStatus(String s, TicketStatus fallback) {
-        if (s == null || s.isBlank()) return fallback;
-        try { return TicketStatus.valueOf(s.trim().toUpperCase()); }
-        catch (IllegalArgumentException e) { return fallback; }
-    }
-
-    private static TicketType parseType(String s, TicketType fallback) {
-        if (s == null || s.isBlank()) return fallback;
-        try { return TicketType.valueOf(s.trim().toUpperCase()); }
-        catch (IllegalArgumentException e) { return fallback; }
     }
 }

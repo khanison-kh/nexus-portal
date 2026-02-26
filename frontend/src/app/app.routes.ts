@@ -27,7 +27,9 @@ export const routes: Routes = [
   {
     path: 'tickets',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/tickets/tickets').then((m) => m.Tickets),
+
+    loadComponent: () => import('./features/tickets/tickets').then((m) => m.GestionTicket),
+
   },
   {
     path: 'settings',

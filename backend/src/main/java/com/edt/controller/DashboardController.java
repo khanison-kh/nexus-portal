@@ -36,10 +36,10 @@ public class DashboardController {
 
         java.util.List<com.edt.model.entity.Ticket> allTickets = ticketRepository.findAll();
         long modificationTickets = allTickets.stream()
-            .filter(t -> t.getType() == com.edt.model.entity.Ticket.TicketType.MODIFICATION)
+            .filter(t -> t.getModificationType() == com.edt.model.entity.Ticket.ModificationType.RESCHEDULING)
             .count();
         long cancellationTickets = allTickets.stream()
-            .filter(t -> t.getType() == com.edt.model.entity.Ticket.TicketType.CANCELLATION)
+            .filter(t -> t.getModificationType() == com.edt.model.entity.Ticket.ModificationType.DESCHEDULING)
             .count();
         long pendingTickets = allTickets.stream()
             .filter(t -> t.getStatus() == com.edt.model.entity.Ticket.TicketStatus.PENDING)

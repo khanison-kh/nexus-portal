@@ -1,51 +1,62 @@
 <body>
-  <section class="tickets">
+  <section class="gestion-ticket">
+
     <input type="text" placeholder="Rechercher..." class="search-bar" />
 
     <div class="infos">
-      <button class="info-total">
+      <button class="info-total" (click)="changerFiltre('total')" [class.total]="filtreActif === 'total'">
         <p>3</p>
         <p>Total</p>
       </button>
 
-      <button class="info-enAttente">
+      <button class="info-enAttente" (click)="changerFiltre('PENDING')" [class.attente]="filtreActif === 'PENDING'">
         <p>3</p>
         <p>En attente</p>
       </button>
 
-      <button class="info-accepte">
+      <button class="info-accepte"(click)="changerFiltre('APPROVED')" [class.accepte]="filtreActif === 'APPROVED'">
         <p>3</p>
         <p>Accepté</p>
       </button>
 
-      <button class="info-Refuse">
+      <button class="info-Refuse"(click)="changerFiltre('REJECTED')" [class.refuse]="filtreActif === 'REJECTED'">
         <p>3</p>
         <p>Refusés</p>
       </button>
     </div>
 
     <div class="liste-tickets">
-      <ul>
-        @for (item of liste; track item) {
-          <li (click)="openPopup(item)">
-            <div>
-              <p>{{ item.type }}</p>
-              <p>Créé le {{ item.date }} • Réf: {{ item.ref }}</p>
-            </div>
-            <div class="status">
-              <p>{{ item.status }}</p>
-            </div>
-          </li>
+      @if (hasVisibleTickets) {
+        @for (item of liste; track item.id) {
+          @if (item.visible) {
+            <ul (click)="openPopupTicket(item)">
+              <li>
+                <div class="contenue-ticket">
+                  <p>{{ item.modificationType }}</p>
+                  <p>Créé le {{ item.createdAt | date:'dd/MM/yyyy' }} • Réf: #{{ item.id }}</p>
+                </div>
+                <div
+                  class="status"
+                  [class.status_accepte]="item.status === 'APPROVED'"
+                  [class.status_refuse]="item.status === 'REJECTED'"
+                  [class.status_attente]="item.status === 'PENDING'">
+                  <p>{{ item.status }}</p>
+                </div>
+              </li>
+            </ul>
+          }
         }
-      </ul>
+      } @else {
+        <p id="no-tickets">aucun ticket trouver</p>
+      }
     </div>
   </section>
 
   <section class="filtres">
     <div>
       <p>Actions Rapides</p>
-      <button class="add-ticket">
-        <img src="icons8-add-96.png" alt="" />
+      <button class="add-ticket" (click)="openPopupNewTicket()">
+        <img src="icons8-add-96.png" alt="">
         Nouveau ticket
       </button>
     </div>
@@ -54,18 +65,19 @@
       <p>Filtres</p>
       <label for="status">Status</label>
       <select id="status" name="status">
-        <option value="all">Tous</option>
-        <option value="pending">En attente</option>
-        <option value="accepted">Accepté</option>
-        <option value="refused">Refusé</option>
+        <option value="total">Tous</option>
+        <option value="PENDING">En attente</option>
+        <option value="APPROVED">Accepté</option>
+        <option value="REJECTED">Refusé</option>
       </select>
 
       <label for="type">Type</label>
       <select id="type" name="type">
         <option value="all">Tous</option>
-        <option value="pending">En attente</option>
-        <option value="accepted">Accepté</option>
-        <option value="refused">Refusé</option>
+        <option value="DESCHEDULING">annulation</option>
+        <option value="RESCHEDULING">changement d'horraire</option>
+        <option value="ROOM_CHANGE">changement de salle</option>
+        <option value="OTHER">Autre</option>
       </select>
     </div>
 
@@ -73,18 +85,18 @@
       <p>Activité récente</p>
       <ul>
         <li>
-          <img src="icons8-check-mark-button-96.png" alt="" />
-          Ticket #2025-048 modifié
+          <img src="icons8-check-mark-button-96.png" alt="">
+          Ticket #2025-048 accepté
         </li>
 
         <li>
-          <img src="icons8-croix-marque-bouton-emoji-96.png" alt="" />
-          Ticket #2025-049 accepté
+          <img src="icons8-croix-marque-bouton-emoji-96.png" alt="">
+          Ticket #2025-049 refusé
         </li>
 
         <li>
-          <img src="icons8-créer-100.png" alt="" />
-          Ticket #2025-050 refusé
+          <img src="icons8-créer-100.png" alt="">
+          Ticket #2025-050 modifié
         </li>
       </ul>
     </div>
@@ -92,7 +104,7 @@
     <div>
       <p>Notifications</p>
       <ul>
-        <li>le créneau de la demande #2025-046 n’est pas libre</li>
+        <li>le créneau de la demande #2025-046 n’est pas libre </li>
       </ul>
     </div>
   </section>

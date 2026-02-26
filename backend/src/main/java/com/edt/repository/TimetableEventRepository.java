@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.edt.model.entity.timetable.TimetableEvent;
@@ -20,5 +22,19 @@ public interface TimetableEventRepository extends JpaRepository<TimetableEvent, 
         Instant endAt
     );
 
-    List<TimetableEvent> findByStartAtBetween(Instant startAt, Instant endAt);
+    List<TimetableEvent> findByStartAtBetween(Instant start, Instant end);
+
+    @Query("""
+       SELECT e FROM TimetableEvent e
+       JOIN e.rooms l
+       WHERE l.id = :locationId
+       AND e.startAt < :end
+       AND e.endAt > :start
+       """)
+    List<TimetableEvent> findByLocationAndBetweenDates(
+            Long locationId,
+            Instant start,
+            Instant end
+    );
+
 }

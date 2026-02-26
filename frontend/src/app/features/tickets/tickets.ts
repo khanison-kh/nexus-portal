@@ -1,85 +1,98 @@
-
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TicketPopup } from './ticket-popup/ticket-popup';
+import { PopupNewTicket } from './popup-new-ticket/popup-new-ticket';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
 @Component({
-  selector: 'tickets',
+  selector: 'gestion-ticket',
   standalone: true,
   templateUrl: './tickets.html',
   styleUrls: ['./tickets.css'],
-  imports: [MatDialogModule],
+  imports: [CommonModule, MatDialogModule]
 })
-export class Tickets {
-  constructor(private dialog: MatDialog) {}
+export class GestionTicket implements OnInit {
+  private readonly apiUrl = 'http://localhost:8080/api/test/tickets/all';
+  liste: any[] = [];
 
-  openPopup(test: any) {
-    this.dialog.open(TicketPopup, {
+
+  constructor(
+    private dialog: MatDialog,
+    private http: HttpClient
+  ) {}
+
+  ngOnInit(): void {
+    this.loadTickets();
+  }
+
+  loadTickets(filtre: 'total' | 'PENDING' | 'APPROVED' | 'REJECTED' = 'total') {
+    let params = {};
+    if (filtre !== 'total') {
+      params = { status: filtre };
+    }
+
+    this.http.get<any[]>(this.apiUrl, { params }).subscribe({
+      next: (data) => {
+        this.liste = data.map(ticket => ({
+          ...ticket,
+          visible: true
+        }));
+        console.log('Tickets récupérés :', this.liste);
+      },
+      error: (err) => {
+        console.error('Erreur lors de la récupération des tickets', err);
+      }
+    });
+  }
+
+  openPopupTicket(value: any) {
+    console.log('Ouverture de la popup pour le ticket :', value);
+    const dialogRef = this.dialog.open(TicketPopup, {
       width: '1000px',
       height: '100vh',
       position: {
         right: '0',
-        top: '0',
+        top: '0'
       },
       panelClass: 'right-dialog',
-      data: {
-        title: 'Informations du ticket',
-        message: 'Voici le contenu de la popup.',
-        test: test,
-      },
+      data: { value }
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result === true) {
+        this.loadTickets();
+      }
     });
   }
 
-  liste = [
-    {
-      type: 'Modification créneau TD Algorithmique',
-      date: '15/02/2025',
-      ref: '#2025-048',
-      status: 'En attente',
-      creePar: 'Trotobas Quentin',
-      dateRetour: '',
-      motif:
-        "Le changement d'horaire permet à l'élève d'avoir une après-midi de libre pour des activités extrascolaires importantes.",
-    },
-    {
-      type: 'Modification créneau TD Algorithmique',
-      date: '10/02/2025',
-      ref: '#2025-045',
-      status: 'Refusé',
-      creePar: 'Doe John',
-      dateRetour: '12/02/2025',
-      motif:
-        "Le créneau demandé entre en conflit avec un autre cours obligatoire pour l'élève, rendant la modification impossible.",
-    },
-    {
-      type: 'Modification créneau TD Algorithmique',
-      date: '05/02/2025',
-      ref: '#2025-042',
-      status: 'En attente',
-      creePar: 'Smith Jane',
-      dateRetour: '',
-      motif:
-        "L'élève a un rendez-vous médical important qui ne peut pas être reprogrammé, nécessitant un ajustement temporaire de son emploi du temps.",
-    },
-    {
-      type: 'Modification multiple créneau TD Algorithmique',
-      date: '01/02/2025',
-      ref: '#2025-039',
-      status: 'Refusé',
-      creePar: 'Brown Alice',
-      dateRetour: '12/01/2025',
-      motif:
-        'Les modifications demandées affecteraient négativement la dynamique de groupe et la progression pédagogique du TD, rendant leur acceptation impossible.',
-    },
-    {
-      type: 'Reservation d’une salle',
-      date: '28/01/2025',
-      ref: '#2025-035',
-      status: 'Accepté',
-      creePar: 'Johnson Bob',
-      dateRetour: '30/01/2025',
-      motif:
-        "La salle demandée est disponible et répond aux besoins spécifiques de l'activité prévue par l'élève.",
-    },
-  ];
+  filtreActif: 'total' | 'PENDING' | 'APPROVED' | 'REJECTED' = 'total';
+
+  changerFiltre(filtre: 'total' | 'PENDING' | 'APPROVED' | 'REJECTED') {
+    this.filtreActif = filtre;
+    this.loadTickets(filtre);
+  }
+
+  openPopupNewTicket() {
+    const dialogRef = this.dialog.open(PopupNewTicket, {
+      width: '75%',
+      maxWidth: 'none',
+      height: '85%',
+      data: {
+        title: 'Informations du ticket',
+        message: 'Voici le contenu de la popup.'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        console.log('Popup fermée avec succès, on recharge les tickets');
+        this.loadTickets();
+      }
+    });
+  }
+
+  get hasVisibleTickets(): boolean {
+    return this.liste?.some(item => item.visible);
+  }
 }

@@ -2,7 +2,7 @@
   <div class="header-popup">
     <div>
       <img src="icons8-ticket-96.png" alt="Logo">
-      <h1 mat-dialog-title>Ticket {{ data.test.ref }}</h1>
+      <h1 mat-dialog-title>Ticket #{{ data.value.id }}</h1>
     </div>
     <mat-dialog-actions align="start">
       <button mat-icon-button (click)="close()" aria-label="Fermer">
@@ -11,14 +11,18 @@
     </mat-dialog-actions>
   </div>
   <mat-dialog-content>
-    <div>
-      <img src="icons8-check-mark-button-96.png" alt="Info Icon">
+    <div [class.status_accepte]="data.value.status === 'APPROVED'" [class.status_refuse]="data.value.status === 'REJECTED'" [class.status_attente]="data.value.status === 'PENDING'">
+      <img [src]="data.value.status === 'APPROVED' ? 'icons8-check-mark-button-96.png'
+      : data.value.status === 'REJECTED' ? 'icons8-croix-marque-bouton-emoji-96.png'
+      : data.value.status === 'PENDING' ? 'icons8-sablier-100.png'
+      : ''" alt="Info Icon">
+
       <div>
-        <p>Demande {{ data.test.status }}</p>
-        @if (data.test.status === 'Accepté' || data.test.status === 'Refusé')
+        <p>Demande {{ data.value.status }}</p>
+        @if (data.value.status === 'APPROVED' || data.value.status === 'REJECTED')
         {
           <p>
-            {{ data.test.status }} par la personne en charge
+            {{ data.value.status }} par la personne en charge
           </p>
         }
       </div>
@@ -28,7 +32,7 @@
       <img src="icons8-user-96 (1).png" alt="Info Icon">
       <div>
         <p>Créé par</p>
-        <p>{{ data.test.creePar }}</p>
+        <p>{{ data.value.author.email }}</p>
       </div>
     </div>
 
@@ -36,7 +40,7 @@
       <img src="icons8-edit-text-file-100.png" alt="Info Icon">
       <div>
         <p>Type de demande</p>
-        <p>{{ data.test.type }}</p>
+        <p>{{ data.value.modification_type }}</p>
       </div>
     </div>
 
@@ -44,7 +48,7 @@
       <img src="icons8-calendar-96.png" alt="Info Icon">
       <div>
         <p>Date de la demande</p>
-        <p>{{ data.test.date }}</p>
+        <p>{{ data.value.createdAt }}</p>
       </div>
     </div>
 
@@ -52,7 +56,7 @@
       <img src="icons8-synchronize-100.png" alt="Info Icon">
       <div>
         <p>Date du retour</p>
-        <p>{{ data.test.dateRetour }}</p>
+        <p>{{ data.value.reply_date }}</p>
       </div>
     </div>
 
@@ -60,8 +64,60 @@
       <img src="icons8-lumière-allumée-100.png" alt="Info Icon">
       <div>
         <p>Motif de la demande</p>
-        <p>{{ data.test.motif }}</p>
+        <p>{{ data.value.request_reason }}</p>
       </div>
+    </div>
+
+    @if (data.value.modificationType === 'RESCHEDULING')
+    {
+      <div>
+        <p>
+          Salle :
+          @for (item of data.value.courseFrom.locations; track item.id) {
+            <span>{{ item.name }}</span>
+          }
+        </p>
+        <p>{{ data.value.courseFrom.startAt }}</p>
+        <p>{{ data.value.courseFrom.endAt }}</p>
+      </div>
+
+      <div>
+        <p>{{ data.value.date_to_start }}</p>
+        <p>{{ data.value.date_to_end }}</p>
+        <p>{{ data.value.location.name }}</p>
+      </div>
+    }
+
+    @if (data.value.modificationType === 'DESCHEDULING')
+    {
+      <div>
+        <p>
+          Salle :
+          @for (item of data.value.courseToDelete.locations; track item.id) {
+            <span>{{ item.name }}</span>
+          }
+        </p>
+        <p>{{ data.value.courseToDelete.startAt }}</p>
+        <p>{{ data.value.courseToDelete.endAt }}</p>
+      </div>
+    }
+
+    @if (data.value.modificationType === 'ROOM_CHANGE')
+    {
+      <div>
+        <p>
+          Salle :
+          @for (item of data.value.courseToChangeRoom.locations; track item.id) {
+            <span>{{ item.name }}</span>
+          }
+        </p>
+        <p>{{ data.value.courseToChangeRoom.startAt }}</p>
+        <p>{{ data.value.courseToChangeRoom.endAt }}</p>
+      </div>
+    }
+
+    <div class="bouton">
+      <button id="annuler" (click)="deleteTicket(data.value.id)"><img src="icons8-multiplier-100.png">supprimer</button>
     </div>
   </mat-dialog-content>
 </section>

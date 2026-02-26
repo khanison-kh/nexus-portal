@@ -2,18 +2,12 @@ package com.edt.model.entity;
 
 import java.time.LocalDateTime;
 
+import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.academics.Course;
 import com.edt.model.entity.identity.User;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import com.edt.model.entity.timetable.TimetableEvent;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,29 +24,53 @@ public class Ticket {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String description;
-
     @Enumerated(EnumType.STRING)
     private TicketStatus status;
 
+    @Enumerated(EnumType.STRING)
+    private ModificationType modificationType;
+
     private LocalDateTime createdAt;
+
+    private String request_reason;
+
+    private LocalDateTime reply_date;
 
     @ManyToOne
     @JoinColumn(name = "author_id")
     private User author;
 
-    @ManyToOne
-    @JoinColumn(name = "course_id")
-    private Course course;
-
-    @Enumerated(EnumType.STRING)
-    private TicketType type;
+    public enum ModificationType {
+        DESCHEDULING,
+        RESCHEDULING,
+        ROOM_CHANGE,
+        SCHEDULING
+    }
 
     public enum TicketStatus {
         PENDING, APPROVED, REJECTED, ARCHIVED
     }
 
-    public enum TicketType {
-        MODIFICATION, CANCELLATION, OTHER
-    }
+    @ManyToOne
+    @JoinColumn(name = "course_from_id")
+    private TimetableEvent courseFrom;
+
+    private LocalDateTime date_to_start;
+    private LocalDateTime date_to_end;
+
+    @ManyToOne
+    @JoinColumn(name = "course_to_delete_id")
+    private TimetableEvent courseToDelete;
+
+    @ManyToOne
+    @JoinColumn(name = "course_to_change_room_id")
+    private TimetableEvent courseToChangeRoom;
+
+    @ManyToOne
+    @JoinColumn(name = "course_to_create_id")
+    private TimetableEvent courseToCreate;
+
+    @ManyToOne
+    @JoinColumn(name = "location_id")
+    private Room location;
 }

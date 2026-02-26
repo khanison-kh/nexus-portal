@@ -1,8 +1,12 @@
 package com.edt.controller;
 
+import java.time.Instant;
 import java.time.LocalDate;
-
+import java.time.LocalTime;
 import java.util.List;
+
+import com.edt.dto.RoomFreeSlotDto;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -32,4 +36,38 @@ public class TimetableController {
     ) {
         return ResponseEntity.ok(timetableEventService.getEventsForGroupAndWeek(groupCode, weekStart));
     }
+
+    @GetMapping("/by-period")
+    public ResponseEntity<List<TimetableEventDto>> getEventsBetweenDates(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant end,
+            @RequestParam(required = false) Long teacherId
+    ) {
+        return ResponseEntity.ok(
+                timetableEventService.getEventsBetweenDatesAndTeacher(start, end, teacherId)
+        );
+    }
+
+    @GetMapping("/free-slots-by-room")
+        public ResponseEntity<List<RoomFreeSlotDto>> getFreeSlotsByRoom(
+                @RequestParam
+                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                LocalDate start,
+
+                @RequestParam
+                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                LocalDate end,
+
+                @RequestParam(required = false)
+                @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
+                LocalTime startTime,
+
+                @RequestParam(required = false)
+                @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
+                LocalTime endTime
+        ) {
+            return ResponseEntity.ok(
+                    timetableEventService.getFreeSlotsByRoom(start, end, startTime, endTime)
+            );
+        }
 }
