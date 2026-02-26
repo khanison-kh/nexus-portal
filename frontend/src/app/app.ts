@@ -19,7 +19,7 @@ export class App {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: any) => {
-        const url = event.url;
+        const url = event.urlAfterRedirects || event.url;
         this.showHeaderAndSidebar = !(
           url === '/' ||
           url.includes('/login') ||

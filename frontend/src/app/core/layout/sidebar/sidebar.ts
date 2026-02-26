@@ -31,42 +31,13 @@ export class Sidebar implements OnInit {
   userRole: string | null = null;
 
   private allMenuItems: MenuItem[] = [
-    {
-      label: 'Accueil',
-      link: '/dashboard',
-      icon: House,
-      roles: ROLES.ALL_AUTHENTICATED,
-    },
-    {
-      label: 'Emploi du temps',
-      link: '/edt',
-      icon: Calendar,
-      roles: ROLES.ALL_AUTHENTICATED,
-    },
-    {
-      label: 'Utilisateurs',
-      link: '/users',
-      icon: User,
-      roles: [ROLES.ADMIN],
-    },
-    {
-      label: 'Tickets',
-      link: '/tickets',
-      icon: Tag,
-      roles: ROLES.STAFF,
-    },
-    {
-      label: 'Notifications',
-      link: '/notifications',
-      icon: Bell,
-      roles: ROLES.ALL_AUTHENTICATED,
-    },
-    {
-      label: 'Statistiques',
-      link: '/statistiques',
-      icon: ChartColumn,
-      roles: [ROLES.ADMIN],
-    },
+    { label: 'Accueil',         link: '/dashboard', icon: House, roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Emploi du temps', link: '/edt',       icon: Calendar, roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Utilisateurs',    link: '/users',     icon: User, roles: [ROLES.ADMIN] },
+    { label: 'Salles',          link: '/rooms',     icon: Tag, roles: [ROLES.ADMIN] },
+    { label: 'Notifications',   link: '/dashboard', icon: Bell, roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Paramètres',      link: '/settings', roles: [ROLES.ADMIN] },
+    { label: 'Statistiques',    link: '/statistiques',  icon: ChartColumn, roles: [ROLES.ADMIN], },
   ];
 
   constructor(private authService: AuthService) {}
