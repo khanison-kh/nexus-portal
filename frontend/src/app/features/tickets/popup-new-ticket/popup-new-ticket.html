@@ -56,17 +56,6 @@
               </li>
             </ul>
 
-            <ul class="listeCreneau"
-                *ngIf="form.get('type')?.value === 'ROOM_CHANGE'">
-              <li *ngFor="let item of listeMoveTo"
-                  [class.selected]="item.selected"
-                  (click)="selectSlot(item)">
-                <p>{{ item.locationName }}</p>
-                <p>{{ item.start }}</p>
-                <p>{{ item.end }}</p>
-              </li>
-            </ul>
-
           </div>
         </div>
 
@@ -74,11 +63,12 @@
           <div class="horraire-disponible">
             <h1>Horraire disponible</h1>
 
-            <label for="dateDebut">Date début</label>
-            <input type="date" id="dateDebut" formControlName="dateDebut" (change)="getFreeSlots()" />
-
-            <label for="dateFin">Date fin</label>
-            <input type="date" id="dateFin" formControlName="dateFin" (change)="getFreeSlots()" />
+            <div *ngIf="form.get('type')?.value != 'ROOM_CHANGE'">
+              <label for="dateDebut">Date début</label>
+              <input type="date" id="dateDebut" formControlName="dateDebut" (change)="getFreeSlots()" />
+              <label for="dateFin">Date fin</label>
+              <input type="date" id="dateFin" formControlName="dateFin" (change)="getFreeSlots()" />
+            </div>
 
             <ul class="listeCreneau">
               <li *ngFor="let item of listeMoveTo" [class.selected]="item.selected" (click)="selectSlot(item)">

@@ -76,7 +76,7 @@ export class PopupNewTicket {
   }
 
   shouldShowHorraireDisponible(): boolean {
-    return this.form.value.type === 'RESCHEDULING' || this.form.value.type === 'SCHEDULING';
+    return this.form.value.type === 'RESCHEDULING' || this.form.value.type === 'SCHEDULING' || this.form.value.type === 'ROOM_CHANGE';
   }
 
   selectCreneau(item: any) {
@@ -207,7 +207,7 @@ export class PopupNewTicket {
         error: (err) => console.error('Erreur ROOM_CHANGE :', err)
       });
 
-      return;
+      //return;
     }
     const startISO = `${date}T${startTime}Z`;
     const endISO = `${date}T${endTime}Z`;
