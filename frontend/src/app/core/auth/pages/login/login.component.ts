@@ -38,7 +38,7 @@ export class LoginComponent implements OnInit {
     private router: Router,
     private authService: AuthService,
     private route: ActivatedRoute,
-  ) {}
+  ) { }
 
   ngOnInit() {
     // Check if the current route is /register to set initial mode
@@ -75,7 +75,12 @@ export class LoginComponent implements OnInit {
     this.authService.login({ email, password }).subscribe({
       next: (res: AuthResponse) => {
         console.log('Login success', res);
-        this.router.navigate([this.returnUrl]);
+        const role = this.authService.getUserRole();
+        if (role === 'ADMINISTRATOR' && this.returnUrl === '/') {
+          this.router.navigate(['/dashboard']);
+        } else {
+          this.router.navigate([this.returnUrl]);
+        }
       },
       error: (err: HttpErrorResponse) => {
         console.error('Login failed', err);
