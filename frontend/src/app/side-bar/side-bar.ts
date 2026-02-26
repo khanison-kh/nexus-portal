@@ -34,20 +34,20 @@ export class SideBar implements OnInit {
         { label: 'Emploi du temps',  link: '/edt' },
         { label: 'Utilisateurs',     link: '/users' },
         { label: 'Salles',           link: '/rooms' },
-        { label: 'Notifications',    link: '/dashboard' },
+        { label: 'Notifications',    link: '/notifications' },
         { label: 'Paramètres',       link: '/settings' }
       ];
     } else if (role === 'TEACHER') {
       this.menuItems = [
         { label: 'Accueil',          link: '/dashboard' },
         { label: 'Emploi du temps',  link: '/edt' },
-        { label: 'Notifications',    link: '/dashboard' }
+        { label: 'Notifications',    link: '/notifications' }
       ];
     } else if (role === 'STUDENT') {
       this.menuItems = [
         { label: 'Accueil',          link: '/dashboard' },
         { label: 'Emploi du temps',  link: '/edt' },
-        { label: 'Notifications',    link: '/dashboard' }
+        { label: 'Notifications',    link: '/notifications' }
       ];
     } else {
       this.menuItems = [
