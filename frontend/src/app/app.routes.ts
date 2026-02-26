@@ -19,22 +19,37 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+    loadComponent: () =>
+      import('./pages/admin-dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent),
+  },
+  {
+    path: 'users',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/users/users.component').then((m) => m.UsersComponent),
+  },
+  {
+    path: 'rooms',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/rooms/rooms.component').then((m) => m.RoomsComponent),
   },
   {
     path: 'tickets',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/tickets/tickets').then((m) => m.Tickets),
+    loadComponent: () =>
+      import('./pages/tickets/tickets.component').then((m) => m.TicketsComponent),
+  },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
   },
   {
     path: 'edt',
     canActivate: [authGuard],
     loadComponent: () => import('./features/edt/edt').then((m) => m.Edt),
-  },
-  {
-    path: 'sidebar',
-    canActivate: [authGuard],
-    loadComponent: () => import('./core/layout/sidebar/sidebar').then((m) => m.Sidebar),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];
