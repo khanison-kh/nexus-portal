@@ -2,10 +2,10 @@ package com.edt.model.entity;
 
 import java.time.LocalDateTime;
 
+import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.academics.Course;
 import com.edt.model.entity.identity.User;
 
-import com.edt.model.entity.location.Location;
 import com.edt.model.entity.timetable.TimetableEvent;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -72,5 +72,5 @@ public class Ticket {
 
     @ManyToOne
     @JoinColumn(name = "location_id")
-    private Location location;
+    private Room location;
 }

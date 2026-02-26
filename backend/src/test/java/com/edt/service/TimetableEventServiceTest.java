@@ -13,6 +13,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
+import com.edt.repository.RoomRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -23,13 +24,12 @@ import com.edt.model.entity.academics.StudentGroup;
 import com.edt.model.entity.academics.Teacher;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
-import com.edt.repository.LocationRepository;
 import com.edt.repository.TimetableEventRepository;
 
 class TimetableEventServiceTest {
 
     private final TimetableEventRepository repository = mock(TimetableEventRepository.class);
-    private final LocationRepository locationRepository = mock(LocationRepository.class);
+    private final RoomRepository locationRepository = mock(RoomRepository.class);
 
     private final TimetableEventService service =
             new TimetableEventService(repository, locationRepository);

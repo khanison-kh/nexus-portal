@@ -26,7 +26,7 @@ public interface TimetableEventRepository extends JpaRepository<TimetableEvent, 
 
     @Query("""
        SELECT e FROM TimetableEvent e
-       JOIN e.locations l
+       JOIN e.rooms l
        WHERE l.id = :locationId
        AND e.startAt < :end
        AND e.endAt > :start
