@@ -48,6 +48,24 @@ export class PopupNewTicket {
     });
   }
 
+  ngOnInit(): void {
+    this.form.get('type')?.valueChanges.subscribe(() => {
+      this.resetListes();
+    });
+  }
+
+  resetListes(): void {
+    this.listeToMove = [];
+    this.listeMoveTo = [];
+
+    this.form.patchValue({
+      date: null,
+      creneau: null,
+      dateDebut: null,
+      dateFin: null
+    }, { emitEvent: false });
+  }
+
   close() {
     this.dialogRef.close();
   }
@@ -58,7 +76,7 @@ export class PopupNewTicket {
   }
 
   shouldShowHorraireDisponible(): boolean {
-    return this.form.value.type === 'RESCHEDULING';
+    return this.form.value.type === 'RESCHEDULING' || this.form.value.type === 'SCHEDULING';
   }
 
   selectCreneau(item: any) {
@@ -108,6 +126,7 @@ export class PopupNewTicket {
       courseToChangeRoom: null,
       date_to_start: null,
       date_to_end: null,
+      courseToCreate: null,
       location: null
     };
 
@@ -126,6 +145,13 @@ export class PopupNewTicket {
 
       case 'ROOM_CHANGE':
         if (selectedFrom) ticket.courseToChangeRoom = { id: selectedFrom.id };
+        if (selectedTo) ticket.location = { id: selectedTo.locationId };
+        break;
+
+      case 'SCHEDULING':
+        if (selectedTo) {
+          ticket.courseToCreate = { id: selectedTo.locationId };
+        }
         break;
 
       default:
@@ -154,12 +180,35 @@ export class PopupNewTicket {
   }
 
   onCreneauChange() {
+
+    const type = this.form.value.type;
     const date = this.form.value.date;
     const creneau = this.form.value.creneau;
 
     if (!date || !creneau) return;
 
     const [startTime, endTime] = this.getHoursFromCreneau(creneau);
+
+    if (type === 'ROOM_CHANGE') {
+
+      const startISO = `${date}`;
+      const endISO = `${date}`;
+
+      const url = `http://localhost:8080/api/test/timetable/free-slots-by-room?start=${startISO}&end=${endISO}&startTime=${startTime}&endTime=${endTime}`;
+
+      this.http.get<any[]>(url).subscribe({
+        next: (data) => {
+          console.log('Salles libres :', data);
+          this.listeMoveTo = data.map(item => ({
+            ...item,
+            selected: false
+          }));
+        },
+        error: (err) => console.error('Erreur ROOM_CHANGE :', err)
+      });
+
+      return;
+    }
     const startISO = `${date}T${startTime}Z`;
     const endISO = `${date}T${endTime}Z`;
 
@@ -167,7 +216,7 @@ export class PopupNewTicket {
 
     this.http.get<any[]>(url).subscribe({
       next: (data) => {
-        console.log('Horaires disponibles :', data);
+        console.log('Horaires trouvés :', data);
         this.listeToMove = data.map(item => ({
           ...item,
           selected: false

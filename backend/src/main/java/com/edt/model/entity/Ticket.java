@@ -44,7 +44,7 @@ public class Ticket {
         DESCHEDULING,
         RESCHEDULING,
         ROOM_CHANGE,
-        OTHER
+        SCHEDULING
     }
 
     public enum TicketStatus {
@@ -65,6 +65,10 @@ public class Ticket {
     @ManyToOne
     @JoinColumn(name = "course_to_change_room_id")
     private TimetableEvent courseToChangeRoom;
+
+    @ManyToOne
+    @JoinColumn(name = "course_to_create_id")
+    private TimetableEvent courseToCreate;
 
     @ManyToOne
     @JoinColumn(name = "location_id")

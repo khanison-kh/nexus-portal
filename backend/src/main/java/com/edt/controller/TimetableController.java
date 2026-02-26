@@ -2,6 +2,7 @@ package com.edt.controller;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import com.edt.dto.RoomFreeSlotDto;
@@ -47,12 +48,25 @@ public class TimetableController {
     }
 
     @GetMapping("/free-slots-by-room")
-    public ResponseEntity<List<RoomFreeSlotDto>> getFreeSlotsByRoom(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end
-    ) {
-        return ResponseEntity.ok(
-                timetableEventService.getFreeSlotsByRoom(start, end)
-        );
-    }
+        public ResponseEntity<List<RoomFreeSlotDto>> getFreeSlotsByRoom(
+                @RequestParam
+                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                LocalDate start,
+
+                @RequestParam
+                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                LocalDate end,
+
+                @RequestParam(required = false)
+                @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
+                LocalTime startTime,
+
+                @RequestParam(required = false)
+                @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
+                LocalTime endTime
+        ) {
+            return ResponseEntity.ok(
+                    timetableEventService.getFreeSlotsByRoom(start, end, startTime, endTime)
+            );
+        }
 }

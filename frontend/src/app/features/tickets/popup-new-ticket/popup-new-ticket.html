@@ -23,7 +23,7 @@
             <option value="RESCHEDULING">Modification créneau</option>
             <option value="DESCHEDULING">Annulation créneau</option>
             <option value="ROOM_CHANGE">Changement de salle</option>
-            <option value="OTHER">Autre</option>
+            <option value="SCHEDULING">Ajout créneau</option>
           </select>
 
           <label for="motif">motif</label>
@@ -55,6 +55,18 @@
                 <p>{{ item.endAt }}</p>
               </li>
             </ul>
+
+            <ul class="listeCreneau"
+                *ngIf="form.get('type')?.value === 'ROOM_CHANGE'">
+              <li *ngFor="let item of listeMoveTo"
+                  [class.selected]="item.selected"
+                  (click)="selectSlot(item)">
+                <p>{{ item.locationName }}</p>
+                <p>{{ item.start }}</p>
+                <p>{{ item.end }}</p>
+              </li>
+            </ul>
+
           </div>
         </div>
 

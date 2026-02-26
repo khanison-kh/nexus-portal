@@ -90,9 +90,22 @@ public class TimetableEventService {
                 .toList();
     }
 
-    public List<RoomFreeSlotDto> getFreeSlotsByRoom(LocalDate startDate, LocalDate endDate) {
+    public List<RoomFreeSlotDto> getFreeSlotsByRoom(
+            LocalDate startDate,
+            LocalDate endDate,
+            LocalTime startTime,
+            LocalTime endTime
+    ) {
 
         ZoneId zone = ZoneId.systemDefault();
+
+        // Valeurs par défaut si null
+        if (startTime == null) {
+            startTime = LocalTime.MIN; // 00:00
+        }
+        if (endTime == null) {
+            endTime = LocalTime.MAX; // 23:59:59
+        }
 
         List<Location> locations = locationRepository.findAll();
         List<RoomFreeSlotDto> result = new ArrayList<>();
@@ -124,20 +137,37 @@ public class TimetableEventService {
                                 location.getId(), dayStart, dayEnd
                         );
 
-                // MATIN
-                checkAndAddSlots(date, location, morningSlots, events, result, zone);
+                // 🔎 On filtre les slots selon la plage horaire demandée
+                checkAndAddSlots(date, location,
+                        filterSlots(morningSlots, startTime, endTime),
+                        events, result, zone);
 
-                // APRÈS-MIDI priorité
-                boolean preferredFound = checkAndAddSlots(date, location, preferredSlots, events, result, zone);
+                boolean preferredFound = checkAndAddSlots(date, location,
+                        filterSlots(preferredSlots, startTime, endTime),
+                        events, result, zone);
 
-                // fallback seulement si aucun créneau préféré
                 if (!preferredFound) {
-                    checkAndAddSlots(date, location, fallbackSlots, events, result, zone);
+                    checkAndAddSlots(date, location,
+                            filterSlots(fallbackSlots, startTime, endTime),
+                            events, result, zone);
                 }
             }
         }
 
         return result;
+    }
+
+    private List<LocalTime[]> filterSlots(
+            List<LocalTime[]> slots,
+            LocalTime startTime,
+            LocalTime endTime
+    ) {
+        return slots.stream()
+                .filter(slot ->
+                        !slot[0].isBefore(startTime) &&
+                                !slot[1].isAfter(endTime)
+                )
+                .toList();
     }
 
     private boolean checkAndAddSlots(
