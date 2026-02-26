@@ -14,8 +14,10 @@ export class GroupSelector {
   isLoading = input<boolean>(false);
   error = input<string | null>(null);
   selectedGroups = input.required<Set<string>>();
+  isUnusedRoomsSelected = input<boolean>(false);
 
   selectedGroupsChange = output<Set<string>>();
+  unusedRoomsChange = output<boolean>();
   clearGroups = output<void>();
 
   searchTerm = signal<string>('');
@@ -110,5 +112,9 @@ export class GroupSelector {
 
   clearSearch(): void {
     this.searchTerm.set('');
+  }
+
+  toggleUnusedRooms(): void {
+    this.unusedRoomsChange.emit(!this.isUnusedRoomsSelected());
   }
 }

@@ -11,7 +11,9 @@
       [isLoading]="isLoading()"
       [error]="error()"
       [selectedGroups]="selectedGroups()"
+      [isUnusedRoomsSelected]="unusedRoomsSelected()"
       (selectedGroupsChange)="onSelectedGroupsChange($event)"
+      (unusedRoomsChange)="onUnusedRoomsChange($event)"
       (clearGroups)="onClearGroups()"
     ></edt-group-selector>
   </div>
