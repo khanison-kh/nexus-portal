@@ -38,6 +38,7 @@ export class Edt implements OnInit {
   timetableError = signal<string | null>(null);
 
   selectedGroups = signal<Set<string>>(new Set());
+  unusedRoomsSelected = signal<boolean>(false);
   currentWeekStart = signal<Date>(getWeekStart(new Date()));
   events = signal<EdtEvent[]>([]);
   selectedEvent = signal<EdtEvent | null>(null);
@@ -86,8 +87,14 @@ export class Edt implements OnInit {
     this.loadTimetableForSelectedGroups();
   }
 
+  onUnusedRoomsChange(selected: boolean): void {
+    this.unusedRoomsSelected.set(selected);
+    this.loadTimetableForSelectedGroups();
+  }
+
   onClearGroups(): void {
     this.selectedGroups.set(new Set());
+    this.unusedRoomsSelected.set(false);
     this.events.set([]);
   }
 
@@ -98,7 +105,9 @@ export class Edt implements OnInit {
 
   private loadTimetableForSelectedGroups(): void {
     const selected = Array.from(this.selectedGroups());
-    if (selected.length === 0 || this.isLoading() || this.error()) {
+    const fetchAll = this.unusedRoomsSelected();
+
+    if ((selected.length === 0 && !fetchAll) || this.isLoading() || this.error()) {
       this.events.set([]);
       return;
     }
@@ -107,14 +116,28 @@ export class Edt implements OnInit {
     this.timetableError.set(null);
 
     const weekStart = formatWeekStart(this.currentWeekStart());
-    const requests = selected.map((code) =>
+    const groupsToFetch = fetchAll ? this.studentGroupCodes() : selected;
+
+    const requests = groupsToFetch.map((code) =>
       this.timetableService.getTimetableForGroupWeek(code, weekStart),
     );
 
     forkJoin(requests).subscribe({
       next: (groupsEvents) => {
         const combined = groupsEvents.flat();
-        this.events.set(this.mergeEvents(combined));
+        let finalEvents = this.mergeEvents(combined);
+
+        if (fetchAll) {
+          finalEvents = finalEvents.filter((e) =>
+            e.studentGroups.some((g) => selected.includes(g)),
+          );
+          const unusedEvents = this.computeUnusedRoomsEvents(combined);
+          finalEvents = [...finalEvents, ...unusedEvents].sort(
+            (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
+          );
+        }
+
+        this.events.set(finalEvents);
         this.timetableLoading.set(false);
       },
       error: (err) => {
@@ -149,6 +172,109 @@ export class Edt implements OnInit {
     );
   }
 
+  private computeUnusedRoomsEvents(allEvents: EdtEvent[]): EdtEvent[] {
+    const allRoomsArray = this.extractUniqueRooms(allEvents);
+    if (allRoomsArray.length === 0) return [];
+
+    const unusedEvents: EdtEvent[] = [];
+    let fakeEventId = -1;
+
+    // Iterate Mon(0) to Fri(4). Skip Saturday(5).
+    for (let dayOffset = 0; dayOffset < 5; dayOffset++) {
+      const baseDate = new Date(this.currentWeekStart());
+      baseDate.setDate(baseDate.getDate() + dayOffset);
+      const isThursdayOrFriday = dayOffset === 3 || dayOffset === 4;
+      const daySlots = this.getSlotsForDay(isThursdayOrFriday);
+
+      for (const slot of daySlots) {
+        const slotStart = new Date(baseDate);
+        slotStart.setHours(slot.startHour, slot.startMinute, 0, 0);
+
+        const slotEnd = new Date(baseDate);
+        slotEnd.setHours(slot.endHour, slot.endMinute, 0, 0);
+
+        const unusedRoomsForSlot = this.getUnusedRoomsForSlot(
+          allEvents,
+          allRoomsArray,
+          slotStart.getTime(),
+          slotEnd.getTime(),
+        );
+
+        if (unusedRoomsForSlot.length > 0) {
+          unusedEvents.push({
+            id: fakeEventId--,
+            icsUid: `unused-${fakeEventId}`,
+            summary: 'Salles libres',
+            startAt: slotStart.toISOString(),
+            endAt: slotEnd.toISOString(),
+            rooms: unusedRoomsForSlot,
+            teachers: [],
+            studentGroups: [],
+          });
+        }
+      }
+    }
+
+    return unusedEvents;
+  }
+
+  private extractUniqueRooms(events: EdtEvent[]): string[] {
+    const allRooms = new Set<string>();
+    events.forEach((event) => {
+      event.rooms.forEach((room) => {
+        if (room && room.trim() !== '') {
+          // Clean room name: "S18 - TP Réseau" -> "S18"
+          const cleanRoom = room.split('-')[0].trim();
+          allRooms.add(cleanRoom);
+        }
+      });
+    });
+    return Array.from(allRooms).sort();
+  }
+
+  private getSlotsForDay(
+    isThursdayOrFriday: boolean,
+  ): Array<{ startHour: number; startMinute: number; endHour: number; endMinute: number }> {
+    if (isThursdayOrFriday) {
+      return [
+        { startHour: 8, startMinute: 0, endHour: 10, endMinute: 0 },
+        { startHour: 10, startMinute: 0, endHour: 12, endMinute: 0 },
+        { startHour: 13, startMinute: 30, endHour: 15, endMinute: 30 },
+        { startHour: 15, startMinute: 30, endHour: 17, endMinute: 30 },
+      ];
+    }
+    return [
+      { startHour: 8, startMinute: 0, endHour: 10, endMinute: 0 },
+      { startHour: 10, startMinute: 0, endHour: 12, endMinute: 0 },
+      { startHour: 14, startMinute: 0, endHour: 16, endMinute: 0 },
+      { startHour: 16, startMinute: 0, endHour: 18, endMinute: 0 },
+    ];
+  }
+
+  private getUnusedRoomsForSlot(
+    allEvents: EdtEvent[],
+    allRooms: string[],
+    slotStartMs: number,
+    slotEndMs: number,
+  ): string[] {
+    const usedRooms = new Set<string>();
+
+    for (const event of allEvents) {
+      const eventStartMs = new Date(event.startAt).getTime();
+      const eventEndMs = new Date(event.endAt).getTime();
+
+      // Overlap condition: max(start1, start2) < min(end1, end2)
+      if (Math.max(slotStartMs, eventStartMs) < Math.min(slotEndMs, eventEndMs)) {
+        event.rooms.forEach((room) => {
+          const cleanRoom = room.split(' - ')[0].trim();
+          usedRooms.add(cleanRoom);
+        });
+      }
+    }
+
+    return allRooms.filter((room) => !usedRooms.has(room));
+  }
+
   getEventsForDay(dayIndex: number): EdtEvent[] {
     const dayEvents = this.events().filter((event) => {
       const eventDay = getParisDateParts(event.startAt).dayOfWeek;
@@ -158,6 +284,10 @@ export class Edt implements OnInit {
   }
 
   getEventColor(event: EdtEvent): string {
+    if (event.summary === 'Salles libres') {
+      return '#9CA3AF'; // Gray background
+    }
+
     // Extract base name by removing common group suffixes (e.g., " PSA", " TD 1", " A")
     const baseName = event.summary
       .replace(/\s+(?:(?:PS|TD|TP|CM)\s*[A-Z0-9]{0,2}|[A-Z0-9])$/i, '')

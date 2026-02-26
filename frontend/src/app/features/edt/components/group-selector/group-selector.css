@@ -144,16 +144,21 @@
   font-size: 14px;
 }
 
-.year-groups {
+.special-options {
   padding: 0;
 }
 
-.year-group {
-  border-bottom: 1px solid #f3f4f6;
+.unused-rooms-btn {
+  font-weight: 600;
+  color: #374151;
 }
 
-.year-group:last-child {
-  border-bottom: none;
+.unused-rooms-btn.active {
+  color: #111827;
+}
+
+.year-groups {
+  padding: 0;
 }
 
 .year-header {
@@ -175,7 +180,7 @@
 }
 
 .year-header:hover {
-  background: #f3f4f6;
+  background: #e7e7e7;
 }
 
 .chevron {
@@ -204,14 +209,13 @@
 }
 
 .group-item:hover {
-  background: #f3f4f6;
+  background: #e7e7e7;
   color: #111827;
 }
 
 .group-item.active {
   background: #eff6ff;
   color: #1d4ed8;
-  font-weight: 500;
 }
 
 .subgroup-list {

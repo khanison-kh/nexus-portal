@@ -7,13 +7,21 @@
   [style.background-color]="color()"
   (click)="eventClicked.emit(event())"
 >
-  <div class="event-title">{{ event().summary }}</div>
-  <div class="event-details">
-    <span
-      >{{ event().rooms.join(', ') }} {{ event().rooms.length > 0 ? ' - ' : '' }}
-      {{ event().studentGroups.join(', ') }}</span
-    >
-    <span>{{ event().teachers.join(', ') }}</span>
-    <span>{{ event().startAt | date: 'HH:mm' }} - {{ event().endAt | date: 'HH:mm' }}</span>
-  </div>
+  @if (event().summary === 'Salles libres') {
+    <div class="event-details unused-rooms-container">
+      @for (room of event().rooms; track room) {
+        <span class="room-badge">{{ room }}</span>
+      }
+    </div>
+  } @else {
+    <div class="event-title">{{ event().summary }}</div>
+    <div class="event-details">
+      <span
+        >{{ event().rooms.join(', ') }} {{ event().rooms.length > 0 ? ' - ' : '' }}
+        {{ event().studentGroups.join(', ') }}</span
+      >
+      <span>{{ event().teachers.join(', ') }}</span>
+      <span>{{ event().startAt | date: 'HH:mm' }} - {{ event().endAt | date: 'HH:mm' }}</span>
+    </div>
+  }
 </div>

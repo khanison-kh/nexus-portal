@@ -26,7 +26,7 @@
         type="button"
         class="clear-btn"
         (click)="onClearGroups()"
-        [disabled]="selectedGroupsList().length === 0"
+        [disabled]="selectedGroupsList().length === 0 && !isUnusedRoomsSelected()"
         title="Effacer tout"
       >
         <mat-icon class="btn-icon" aria-hidden="true">delete</mat-icon>
@@ -40,6 +40,16 @@
         } @else if (error()) {
           <div class="dropdown-state">Erreur de chargement</div>
         } @else {
+          <div class="special-options">
+            <button
+              type="button"
+              class="group-item unused-rooms-btn"
+              [class.active]="isUnusedRoomsSelected()"
+              (click)="toggleUnusedRooms()"
+            >
+              Salles libres
+            </button>
+          </div>
           <div class="year-groups">
             @for (year of yearGroups(); track year.label) {
               <div class="year-group">
@@ -92,8 +102,14 @@
     }
   </div>
 
-  @if (selectedGroupsList().length > 0) {
+  @if (selectedGroupsList().length > 0 || isUnusedRoomsSelected()) {
     <div class="active-groups">
+      @if (isUnusedRoomsSelected()) {
+        <button type="button" class="group-badge" (click)="toggleUnusedRooms()">
+          <span class="badge-label">Salles libres</span>
+          <mat-icon class="badge-icon" aria-hidden="true">close</mat-icon>
+        </button>
+      }
       @for (code of selectedGroupsList(); track code) {
         <button type="button" class="group-badge" (click)="removeSelectedGroup(code)">
           <span class="badge-label">{{ code }}</span>
