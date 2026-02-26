@@ -8,6 +8,7 @@ import {
   LucideAngularModule,
   MapPin,
   Settings,
+  Ticket,
   User,
 } from 'lucide-angular';
 import { AuthService } from '../../auth/services/auth';
@@ -44,6 +45,7 @@ export class Sidebar implements OnInit {
     { label: 'Emploi du temps', link: '/edt', icon: Calendar, roles: ROLES.ALL_AUTHENTICATED },
     { label: 'Utilisateurs', link: '/utilisateurs', icon: User, roles: [ROLES.ADMIN] },
     { label: 'Salles', link: '/salles', icon: MapPin, roles: [ROLES.ADMIN] },
+    { label: 'Tickets', link: '/tickets', icon: Ticket, roles: [ROLES.TEACHER] },
     { label: 'Notifications', link: '/notifications', icon: Bell, roles: ROLES.ALL_AUTHENTICATED },
     { label: 'Paramètres', link: '/parametres', icon: Settings, roles: [ROLES.ADMIN] },
     { label: 'Statistiques', link: '/statistiques', icon: ChartColumn, roles: [ROLES.ADMIN] },
