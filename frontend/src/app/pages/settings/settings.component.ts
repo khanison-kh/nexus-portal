@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { SettingsService, AppSetting } from '../../core/auth/services/settings.service';
+import { SettingsService, AppSetting } from '../../services/settings.service';
 import { Header } from '../../header/header';
 import { SideBar } from '../../side-bar/side-bar';
 

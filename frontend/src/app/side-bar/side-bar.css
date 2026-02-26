@@ -1,16 +1,18 @@
 :host {
   display: block;
-  flex-shrink: 0;
-  overflow-y: auto;
+  height: 100%;
 }
 
 nav {
-  background-color: #0f172a;
-  width: 250px;
-  min-height: 100vh;
+  background-color: #0f172a; /* Slate 900 */
+  height: 100%;
+  min-height: 100vh; /* Ensure full height */
   display: flex;
   flex-direction: column;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+  width: 260px;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.3s ease;
 }
 
 .title {
@@ -20,56 +22,89 @@ nav {
 }
 
 .title h1 {
+  color: #fff;
   margin: 0;
   font-weight: 700;
   font-size: 1.5rem;
+  letter-spacing: -0.025em;
   background: linear-gradient(45deg, #3b82f6, #8b5cf6);
-  background-clip: text;
+  -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .title p {
-  color: #94a3b8;
+  color: #94a3b8; /* Slate 400 */
   margin: 0.5rem 0 0 0;
+  font-weight: 500;
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-.links {
+.buttons {
+  display: flex;
+  flex-direction: column;
   padding: 0 1rem;
+  gap: 0.5rem;
   flex: 1;
 }
 
-.links ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.links a {
+button {
+  all: unset;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  color: #cbd5e1;
+  color: #cbd5e1; /* Slate 300 */
   height: 48px;
   padding: 0 1rem;
+  cursor: pointer;
   border-radius: 0.5rem;
   font-weight: 500;
   font-size: 0.95rem;
-  text-decoration: none;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
 
-.links a:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
+button:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  transform: translateX(4px);
 }
 
-.links a.active {
-  background: rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
+button.active {
+  background-color: rgba(59, 130, 246, 0.15); /* Blue 500 with low opacity */
+  color: #60a5fa; /* Blue 400 */
+  font-weight: 600;
+}
+
+button.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 20px;
+  width: 3px;
+  background-color: #60a5fa;
+  border-radius: 0 4px 4px 0;
+}
+
+
+
+/* Scrollbar styling for buttons area if overflow */
+.buttons {
+  overflow-y: auto;
+}
+
+.buttons::-webkit-scrollbar {
+  width: 4px;
+}
+
+.buttons::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.buttons::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
 }

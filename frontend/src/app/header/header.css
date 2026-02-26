@@ -1,22 +1,19 @@
-:host {
-  display: block;
-  flex-shrink: 0;
-}
-
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 2rem;
+  padding: 0 2rem;
+  height: 64px;
   background-color: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0; /* Slate 200 */
   box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  font-family: 'Inter', sans-serif;
 }
 
 .page-title h1 {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #0f172a;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #0f172a; /* Slate 900 - Primary Theme */
   margin: 0;
 }
 
@@ -33,14 +30,14 @@ header {
 
 .user-name {
   font-weight: 600;
-  color: #0f172a;
+  color: #0f172a; /* Slate 900 */
   margin: 0;
   font-size: 0.9rem;
   text-transform: capitalize;
 }
 
 .user-role {
-  color: #64748b;
+  color: #64748b; /* Slate 500 */
   margin: 0;
   font-size: 0.75rem;
   font-weight: 500;
@@ -82,6 +79,6 @@ header {
 }
 
 .logout-icon:hover {
-  background-color: #fee2e2;
-  color: #ef4444;
+  background-color: #fee2e2; /* Red 100 */
+  color: #ef4444; /* Red 500 */
 }

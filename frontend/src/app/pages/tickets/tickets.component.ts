@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TicketService, TicketDto } from '../../core/auth/services/ticket.service';
+import { TicketService, TicketDto } from '../../services/ticket.service';
 import { Header } from '../../header/header';
 import { SideBar } from '../../side-bar/side-bar';
 

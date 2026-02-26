@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { UserService, UserDto, ImportReport } from '../../core/auth/services/user';
+import { UserService, UserDto, ImportReport } from '../../services/user.service';
 import { Header } from '../../header/header';
 import { SideBar } from '../../side-bar/side-bar';
 import { FormsModule } from '@angular/forms';
