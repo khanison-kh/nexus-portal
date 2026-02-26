@@ -2,9 +2,13 @@ package com.edt.service;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
+import com.edt.dto.RoomFreeSlotDto;
+import com.edt.repository.LocationRepository;
 import org.springframework.stereotype.Service;
 
 import com.edt.dto.TimetableEventDto;
@@ -21,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 public class TimetableEventService {
 
     private final TimetableEventRepository timetableEventRepository;
+    private final LocationRepository locationRepository;
 
     public List<TimetableEventDto> getEventsForGroupAndWeek(StudentGroupCode groupCode, LocalDate weekStart) {
         Instant start = weekStart.atStartOfDay(ZoneId.systemDefault()).toInstant();
@@ -74,5 +79,99 @@ public class TimetableEventService {
             return code.substring(4);
         }
         return code;
+    }
+
+    public List<TimetableEventDto> getEventsBetweenDatesAndTeacher(Instant start, Instant end, Long teacherId) {
+        return timetableEventRepository.findByStartAtBetween(start, end).stream()
+                .filter(event -> teacherId == null ||
+                        event.getTeachers().stream()
+                                .anyMatch(teacher -> teacher.getId().equals(teacherId)))
+                .map(this::toDto)
+                .toList();
+    }
+
+    public List<RoomFreeSlotDto> getFreeSlotsByRoom(LocalDate startDate, LocalDate endDate) {
+
+        ZoneId zone = ZoneId.systemDefault();
+
+        List<Location> locations = locationRepository.findAll();
+        List<RoomFreeSlotDto> result = new ArrayList<>();
+
+        List<LocalTime[]> preferredSlots = List.of(
+                new LocalTime[]{LocalTime.of(14,0), LocalTime.of(16,0)},
+                new LocalTime[]{LocalTime.of(16,0), LocalTime.of(18,0)}
+        );
+
+        List<LocalTime[]> fallbackSlots = List.of(
+                new LocalTime[]{LocalTime.of(13,30), LocalTime.of(15,30)},
+                new LocalTime[]{LocalTime.of(15,30), LocalTime.of(17,30)}
+        );
+
+        List<LocalTime[]> morningSlots = List.of(
+                new LocalTime[]{LocalTime.of(8,0), LocalTime.of(10,0)},
+                new LocalTime[]{LocalTime.of(10,0), LocalTime.of(12,0)}
+        );
+
+        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+
+            for (Location location : locations) {
+
+                Instant dayStart = date.atStartOfDay(zone).toInstant();
+                Instant dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant();
+
+                List<TimetableEvent> events =
+                        timetableEventRepository.findByLocationAndBetweenDates(
+                                location.getId(), dayStart, dayEnd
+                        );
+
+                // MATIN
+                checkAndAddSlots(date, location, morningSlots, events, result, zone);
+
+                // APRÈS-MIDI priorité
+                boolean preferredFound = checkAndAddSlots(date, location, preferredSlots, events, result, zone);
+
+                // fallback seulement si aucun créneau préféré
+                if (!preferredFound) {
+                    checkAndAddSlots(date, location, fallbackSlots, events, result, zone);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private boolean checkAndAddSlots(
+            LocalDate date,
+            Location location,
+            List<LocalTime[]> slots,
+            List<TimetableEvent> events,
+            List<RoomFreeSlotDto> result,
+            ZoneId zone
+    ) {
+
+        boolean atLeastOneAdded = false;
+
+        for (LocalTime[] slot : slots) {
+
+            Instant slotStart = date.atTime(slot[0]).atZone(zone).toInstant();
+            Instant slotEnd = date.atTime(slot[1]).atZone(zone).toInstant();
+
+            boolean overlaps = events.stream().anyMatch(event ->
+                    !(slotEnd.isBefore(event.getStartAt()) ||
+                            slotStart.isAfter(event.getEndAt()))
+            );
+
+            if (!overlaps) {
+                result.add(new RoomFreeSlotDto(
+                        location.getId(),
+                        location.getName(),
+                        slotStart,
+                        slotEnd
+                ));
+                atLeastOneAdded = true;
+            }
+        }
+
+        return atLeastOneAdded;
     }
 }

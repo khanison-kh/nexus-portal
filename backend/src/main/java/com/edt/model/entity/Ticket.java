@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import com.edt.model.entity.academics.Course;
 import com.edt.model.entity.identity.User;
 
+import com.edt.model.entity.location.Location;
 import com.edt.model.entity.timetable.TimetableEvent;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -39,10 +40,6 @@ public class Ticket {
     @JoinColumn(name = "author_id")
     private User author;
 
-    @ManyToOne
-    @JoinColumn(name = "course_id")
-    private TimetableEvent course;
-
     public enum ModificationType {
         DESCHEDULING,
         RESCHEDULING,
@@ -58,6 +55,9 @@ public class Ticket {
     @JoinColumn(name = "course_from_id")
     private TimetableEvent courseFrom;
 
+    private LocalDateTime date_to_start;
+    private LocalDateTime date_to_end;
+
     @ManyToOne
     @JoinColumn(name = "course_to_delete_id")
     private TimetableEvent courseToDelete;
@@ -66,5 +66,7 @@ public class Ticket {
     @JoinColumn(name = "course_to_change_room_id")
     private TimetableEvent courseToChangeRoom;
 
-    private LocalDateTime date_to;
+    @ManyToOne
+    @JoinColumn(name = "location_id")
+    private Location location;
 }

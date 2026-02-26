@@ -47,6 +47,7 @@ export class GestionTicket implements OnInit {
   }
 
   openPopupTicket(value: any) {
+    console.log('Ouverture de la popup pour le ticket :', value);
     const dialogRef = this.dialog.open(TicketPopup, {
       width: '1000px',
       height: '100vh',

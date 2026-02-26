@@ -40,7 +40,11 @@ export class PopupNewTicket {
       createDate: [new Date()],
       replyDate: [''],
       authorId: ['1'],
-      courseId: ['1']
+      courseId: ['1'],
+      date: [''],
+      creneau: [''],
+      dateDebut: [''],
+      dateFin: ['']
     });
   }
 
@@ -48,18 +52,35 @@ export class PopupNewTicket {
     this.dialogRef.close();
   }
 
+  shouldShowCreneauAModifier(): boolean {
+    const t = this.form.value.type;
+    return t === 'RESCHEDULING' || t === 'DESCHEDULING' || t === 'ROOM_CHANGE';
+  }
+
+  shouldShowHorraireDisponible(): boolean {
+    return this.form.value.type === 'RESCHEDULING';
+  }
+
   selectCreneau(item: any) {
-    item.selected = !item.selected;
+    this.listeToMove.forEach(el => el.selected = false);
+
+    item.selected = true;
+  }
+
+  selectSlot(item: any) {
+    this.listeMoveTo.forEach(el => el.selected = false);
+
+    item.selected = true;
   }
 
   loadTickets() {
     this.http.get<any[]>(this.apiUrl).subscribe({
       next: (data) => {
-        this.liste = data.map(ticket => ({
+        this.listeToMove = data.map(ticket => ({
           ...ticket,
           visible: true
         }));
-        console.log('Tickets récupérés :', this.liste);
+        console.log('Tickets récupérés :', this.listeToMove);
       },
       error: (err) => {
         console.error('Erreur lors de la récupération des tickets', err);
@@ -68,40 +89,111 @@ export class PopupNewTicket {
   }
 
   ajouterTicket() {
-
-    if (this.form.invalid) {
-      return;
-    }
+    if (this.form.invalid) return;
 
     const formValues = this.form.value;
 
-    const ticket = {
+    const selectedFrom = this.listeToMove.find(item => item.selected);
+    const selectedTo = this.listeMoveTo.find(item => item.selected);
+
+    const ticket: any = {
       status: formValues.status,
       modificationType: formValues.type,
-      description: formValues.description,
       request_reason: formValues.motif,
       createdAt: formValues.createDate,
       reply_date: formValues.replyDate,
       author: { id: formValues.authorId },
-      course: { id: formValues.courseId }
+      courseFrom: null,
+      courseToDelete: null,
+      courseToChangeRoom: null,
+      date_to_start: null,
+      date_to_end: null,
+      location: null
     };
+
+    switch (formValues.type) {
+      case 'RESCHEDULING':
+        if (selectedFrom) ticket.courseFrom = { id: selectedFrom.id };
+        if (selectedTo) {
+          ticket.date_to_start = selectedTo.start;
+          ticket.date_to_end = selectedTo.end;
+        }
+        break;
+
+      case 'DESCHEDULING':
+        if (selectedFrom) ticket.courseToDelete = { id: selectedFrom.id };
+        break;
+
+      case 'ROOM_CHANGE':
+        if (selectedFrom) ticket.courseToChangeRoom = { id: selectedFrom.id };
+        break;
+
+      default:
+        break;
+    }
 
     this.http.post<any>('http://localhost:8080/api/test/tickets/add', ticket).subscribe({
       next: (response) => {
-      console.log('Ticket ajouté :', response);
-      this.dialogRef.close(true);
-    },
+        console.log('Ticket ajouté :', response);
+        this.dialogRef.close(true);
+      },
       error: (err) => {
         console.error('Erreur lors de l\'ajout du ticket', err);
       }
     });
   }
 
-  liste = [
-    {jour: 'Lundi', debut: '08:00', fin: '10:00', nomCours: 'Algorithmique', salle: 'A101', groupe: ['Groupe 1', 'Groupe 2'], selected: false},
-    {jour: 'Mardi', debut: '10:15', fin: '12:15', nomCours: 'Base de données', salle: 'B202', groupe: ['Groupe 1'], selected: false},
-    {jour: 'Mercredi', debut: '13:00', fin: '15:00', nomCours: 'Réseaux', salle: 'C303', groupe: ['Groupe 2'], selected: false},
-    {jour: 'Jeudi', debut: '15:15', fin: '17:15', nomCours: 'Systèmes d\'exploitation', salle: 'D404', groupe: ['Groupe 1', 'Groupe 2'], selected: false},
-    {jour: 'Vendredi', debut: '08:00', fin: '10:00', nomCours: 'Sécurité informatique', salle: 'E505', groupe: ['Groupe 1'], selected: false},
-  ];
+  getHoursFromCreneau(creneau: string) {
+    const mapping: any = {
+      '8H-10H': ['08:00:00', '10:00:00'],
+      '10H-12H': ['10:00:00', '12:00:00'],
+      '14H-16H': ['14:00:00', '16:00:00'],
+      '16H-18H': ['16:00:00', '18:00:00']
+    };
+    return mapping[creneau] || ['00:00:00', '00:00:00'];
+  }
+
+  onCreneauChange() {
+    const date = this.form.value.date;
+    const creneau = this.form.value.creneau;
+
+    if (!date || !creneau) return;
+
+    const [startTime, endTime] = this.getHoursFromCreneau(creneau);
+    const startISO = `${date}T${startTime}Z`;
+    const endISO = `${date}T${endTime}Z`;
+
+    const url = `http://localhost:8080/api/test/timetable/by-period?start=${startISO}&end=${endISO}`;
+
+    this.http.get<any[]>(url).subscribe({
+      next: (data) => {
+        console.log('Horaires disponibles :', data);
+        this.listeToMove = data.map(item => ({
+          ...item,
+          selected: false
+        }));
+      },
+      error: (err) => console.error('Erreur API horaires :', err)
+    });
+  }
+
+  getFreeSlots() {
+    const start = this.form.value.dateDebut;
+    const end = this.form.value.dateFin;
+
+    if (!start || !end) return;
+
+    const url = `http://localhost:8080/api/test/timetable/free-slots-by-room?start=${start}&end=${end}`;
+
+    this.http.get<any[]>(url).subscribe({
+      next: (data) => {
+        console.log('Créneaux libres :', data);
+        this.listeMoveTo = data.map(item => ({ ...item, selected: false }));
+      },
+      error: (err) => console.error('Erreur API créneaux libres :', err)
+    });
+  }
+
+  listeToMove: any[] = [];
+  listeMoveTo: any[] = [];
 }

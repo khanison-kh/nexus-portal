@@ -68,6 +68,54 @@
       </div>
     </div>
 
+    @if (data.value.modificationType === 'RESCHEDULING')
+    {
+      <div>
+        <p>
+          Salle :
+          @for (item of data.value.courseFrom.locations; track item.id) {
+            <span>{{ item.name }}</span>
+          }
+        </p>
+        <p>{{ data.value.courseFrom.startAt }}</p>
+        <p>{{ data.value.courseFrom.endAt }}</p>
+      </div>
+
+      <div>
+        <p>{{ data.value.date_to_start }}</p>
+        <p>{{ data.value.date_to_end }}</p>
+        <p>{{ data.value.location.name }}</p>
+      </div>
+    }
+
+    @if (data.value.modificationType === 'DESCHEDULING')
+    {
+      <div>
+        <p>
+          Salle :
+          @for (item of data.value.courseToDelete.locations; track item.id) {
+            <span>{{ item.name }}</span>
+          }
+        </p>
+        <p>{{ data.value.courseToDelete.startAt }}</p>
+        <p>{{ data.value.courseToDelete.endAt }}</p>
+      </div>
+    }
+
+    @if (data.value.modificationType === 'ROOM_CHANGE')
+    {
+      <div>
+        <p>
+          Salle :
+          @for (item of data.value.courseToChangeRoom.locations; track item.id) {
+            <span>{{ item.name }}</span>
+          }
+        </p>
+        <p>{{ data.value.courseToChangeRoom.startAt }}</p>
+        <p>{{ data.value.courseToChangeRoom.endAt }}</p>
+      </div>
+    }
+
     <div class="bouton">
       <button id="annuler" (click)="deleteTicket(data.value.id)"><img src="icons8-multiplier-100.png">supprimer</button>
     </div>

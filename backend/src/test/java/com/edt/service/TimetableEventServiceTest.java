@@ -23,21 +23,27 @@ import com.edt.model.entity.academics.Teacher;
 import com.edt.model.entity.location.Location;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
+import com.edt.repository.LocationRepository;
 import com.edt.repository.TimetableEventRepository;
 
 class TimetableEventServiceTest {
 
+    private final TimetableEventRepository repository = mock(TimetableEventRepository.class);
+    private final LocationRepository locationRepository = mock(LocationRepository.class);
+
+    private final TimetableEventService service =
+            new TimetableEventService(repository, locationRepository);
+
     @Test
     @DisplayName("Should query repository with week bounds")
     void shouldQueryRepositoryWithWeekBounds() {
-        TimetableEventRepository repository = mock(TimetableEventRepository.class);
-        TimetableEventService service = new TimetableEventService(repository);
 
-        LocalDate weekStart = LocalDate.of(2026, 2, 2); // Monday
+        LocalDate weekStart = LocalDate.of(2026, 2, 2);
+
         when(repository.findByStudentGroups_CodeAndStartAtBetween(
-            StudentGroupCode.G1S1A,
-            weekStart.atStartOfDay(ZoneId.systemDefault()).toInstant(),
-            weekStart.plusDays(7).atStartOfDay(ZoneId.systemDefault()).toInstant()
+                StudentGroupCode.G1S1A,
+                weekStart.atStartOfDay(ZoneId.systemDefault()).toInstant(),
+                weekStart.plusDays(7).atStartOfDay(ZoneId.systemDefault()).toInstant()
         )).thenReturn(List.of());
 
         service.getEventsForGroupAndWeek(StudentGroupCode.G1S1A, weekStart);
@@ -46,9 +52,9 @@ class TimetableEventServiceTest {
         ArgumentCaptor<Instant> endCaptor = ArgumentCaptor.forClass(Instant.class);
 
         verify(repository).findByStudentGroups_CodeAndStartAtBetween(
-            org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
-            startCaptor.capture(),
-            endCaptor.capture()
+                org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
+                startCaptor.capture(),
+                endCaptor.capture()
         );
 
         Instant expectedStart = weekStart.atStartOfDay(ZoneId.systemDefault()).toInstant();
@@ -61,8 +67,6 @@ class TimetableEventServiceTest {
     @Test
     @DisplayName("Should map timetable event to DTO with sorted fields")
     void shouldMapTimetableEventToDtoWithSortedFields() {
-        TimetableEventRepository repository = mock(TimetableEventRepository.class);
-        TimetableEventService service = new TimetableEventService(repository);
 
         TimetableEvent event = new TimetableEvent();
         event.setId(10L);
@@ -92,14 +96,14 @@ class TimetableEventServiceTest {
         event.setStudentGroups(Set.of(groupB, groupA));
 
         when(repository.findByStudentGroups_CodeAndStartAtBetween(
-            org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
-            any(Instant.class),
-            any(Instant.class)
+                org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
+                any(Instant.class),
+                any(Instant.class)
         )).thenReturn(List.of(event));
 
         List<TimetableEventDto> result = service.getEventsForGroupAndWeek(
-            StudentGroupCode.G1S1A,
-            LocalDate.of(2026, 2, 2)
+                StudentGroupCode.G1S1A,
+                LocalDate.of(2026, 2, 2)
         );
 
         assertEquals(1, result.size());
@@ -113,8 +117,6 @@ class TimetableEventServiceTest {
     @Test
     @DisplayName("Should format teacher names without nulls")
     void shouldFormatTeacherNamesWithoutNulls() {
-        TimetableEventRepository repository = mock(TimetableEventRepository.class);
-        TimetableEventService service = new TimetableEventService(repository);
 
         TimetableEvent event = new TimetableEvent();
         event.setId(11L);
@@ -131,14 +133,14 @@ class TimetableEventServiceTest {
         event.setStudentGroups(Set.of());
 
         when(repository.findByStudentGroups_CodeAndStartAtBetween(
-            org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
-            any(Instant.class),
-            any(Instant.class)
+                org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
+                any(Instant.class),
+                any(Instant.class)
         )).thenReturn(List.of(event));
 
         List<TimetableEventDto> result = service.getEventsForGroupAndWeek(
-            StudentGroupCode.G1S1A,
-            LocalDate.of(2026, 2, 2)
+                StudentGroupCode.G1S1A,
+                LocalDate.of(2026, 2, 2)
         );
 
         assertEquals(List.of("Dupont"), result.get(0).teachers());
@@ -147,18 +149,16 @@ class TimetableEventServiceTest {
     @Test
     @DisplayName("Should return empty list when repository returns none")
     void shouldReturnEmptyListWhenRepositoryReturnsNone() {
-        TimetableEventRepository repository = mock(TimetableEventRepository.class);
-        TimetableEventService service = new TimetableEventService(repository);
 
         when(repository.findByStudentGroups_CodeAndStartAtBetween(
-            org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
-            any(Instant.class),
-            any(Instant.class)
+                org.mockito.ArgumentMatchers.eq(StudentGroupCode.G1S1A),
+                any(Instant.class),
+                any(Instant.class)
         )).thenReturn(List.of());
 
         List<TimetableEventDto> result = service.getEventsForGroupAndWeek(
-            StudentGroupCode.G1S1A,
-            LocalDate.of(2026, 2, 2)
+                StudentGroupCode.G1S1A,
+                LocalDate.of(2026, 2, 2)
         );
 
         assertTrue(result.isEmpty());

@@ -30,41 +30,53 @@
           <input formControlName="motif" type="text" id="motif" name="motif" class="typeMotif" />
         </div>
 
-        <div class="creneauAModifier">
-          <h1>Horraire a modifier</h1>
+        <div *ngIf="shouldShowCreneauAModifier()">
+          <div class="creneauAModifier">
+            <h1>Horraire a modifier</h1>
 
-          <label for="date">Date</label>
-          <input type="date" id="date" name="date" />
+            <label for="date">Date</label>
+            <input type="date" id="date" formControlName="date" (change)="onCreneauChange()" />
 
-          <label for="creneau">Créneau</label>
-          <select id="creneau" name="creneau">
-            <option value="8H-10H">8H-10H</option>
-            <option value="10H-12H">10H-12H</option>
-            <option value="14H-16H">14H-16H</option>
-            <option value="16H-18H">16H-18H</option>
-          </select>
+            <label for="creneau">Créneau</label>
+            <select id="creneau" formControlName="creneau" (change)="onCreneauChange()">
+              <option value="8H-10H">8H-10H</option>
+              <option value="10H-12H">10H-12H</option>
+              <option value="14H-16H">14H-16H</option>
+              <option value="16H-18H">16H-18H</option>
+            </select>
 
-          <label for="nom-cour">Nom du cours</label>
-          <input type="text" id="nom-cour" name="nom-cour" />
-
-          <label for="salle">Salle</label>
-          <input type="text" id="salle" name="salle" />
-
+            <ul class="listeCreneau">
+              <li *ngFor="let item of listeToMove" [class.selected]="item.selected" (click)="selectCreneau(item)">
+                <p>{{ item.summary }}</p>
+                <p>{{ item.locations }}</p>
+                <p>{{ item.teachers }}</p>
+                <p>{{ item.studentGroups }}</p>
+                <p>{{ item.startAt }}</p>
+                <p>{{ item.endAt }}</p>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div class="horraire-disponible">
-          <h1>Horraire disponible</h1>
-          <ul class="listeCreneau">
-            <li *ngFor="let item of liste" [class.selected]="item.selected" (click)="selectCreneau(item)">
-              <div class="top">
-                <p><img src="icons8-calendar-96 (1).png"> {{ item.jour }} <img src="icons8-hour-96.png">{{ item.debut }} - {{ item.fin }}</p>
-                <img id="checkIcon" src="icons8-approbation-100.png" alt="Logo" [class.selected]="item.selected">
-              </div>
-              <p>{{ item.nomCours }}</p>
-              <p><img src="icons8-location-100.png">{{ item.salle }} {{ item.groupe }}</p>
-            </li>
-          </ul>
+        <div *ngIf="shouldShowHorraireDisponible()">
+          <div class="horraire-disponible">
+            <h1>Horraire disponible</h1>
 
+            <label for="dateDebut">Date début</label>
+            <input type="date" id="dateDebut" formControlName="dateDebut" (change)="getFreeSlots()" />
+
+            <label for="dateFin">Date fin</label>
+            <input type="date" id="dateFin" formControlName="dateFin" (change)="getFreeSlots()" />
+
+            <ul class="listeCreneau">
+              <li *ngFor="let item of listeMoveTo" [class.selected]="item.selected" (click)="selectSlot(item)">
+                <p>{{ item.locationName }}</p>
+                <p>{{ item.start }}</p>
+                <p>{{ item.end }}</p>
+              </li>
+            </ul>
+
+          </div>
         </div>
       </div>
 

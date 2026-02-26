@@ -73,7 +73,7 @@ public class TicketService {
 
                     existing.setRequest_reason(ticket.getRequest_reason());
                     existing.setStatus(ticket.getStatus());
-                    existing.setCourse(ticket.getCourse());
+                    existing.setCourseFrom(ticket.getCourseFrom());
                     existing.setModificationType(ticket.getModificationType());
 
                     Ticket updated = repository.save(existing);
