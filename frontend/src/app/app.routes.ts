@@ -21,21 +21,25 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     canActivate: [authGuard],
+    title: 'Nexus Portal - Dashboard',
     component: Dashboard,
   },
   {
     path: 'tickets',
     canActivate: [authGuard],
+    title: 'Nexus Portal - Tickets',
     loadComponent: () => import('./features/tickets/tickets').then((m) => m.Tickets),
   },
   {
     path: 'edt',
     canActivate: [authGuard],
+    title: 'Nexus Portal - EDT',
     loadComponent: () => import('./features/edt/edt').then((m) => m.Edt),
   },
   {
-    path: 'statistics',
+    path: 'statistiques',
     canActivate: [authGuard],
+    title: 'Nexus Portal - Statistiques',
     loadComponent: () => import('./features/statistics/statistics').then((m) => m.Statistics),
   },
   { path: '**', redirectTo: '/dashboard' },

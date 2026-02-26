@@ -205,7 +205,7 @@ class StatisticsServiceTest {
         assertEquals(expectedTotalSlots, otherStats.totalSlots());
         assertEquals(1, otherStats.usedSlots());
 
-        double expectedPercentage = Math.round(((1.0 / expectedTotalSlots) * 100) * 100.0) / 100.0;
+        double expectedPercentage = ((1.0 / expectedTotalSlots) * 100);
         assertEquals(expectedPercentage, otherStats.usagePercentage());
     }
 }

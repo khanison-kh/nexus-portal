@@ -1,0 +1,17 @@
+<div class="day-selector">
+  <button class="nav-btn" type="button" (click)="changeDay(-1)">←</button>
+  <div class="day-display" (click)="picker.open()">
+    <span class="current-day">{{ dayLabel() }}</span>
+    <input
+      class="hidden-datepicker-input"
+      [matDatepicker]="picker"
+      [min]="minDate()"
+      [max]="maxDate()"
+      [value]="currentDay()"
+      (dateChange)="onDateChange($event)"
+    />
+    <mat-datepicker-toggle [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </div>
+  <button class="nav-btn" type="button" (click)="changeDay(1)">→</button>
+</div>

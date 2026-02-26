@@ -8,7 +8,8 @@
       @for (item of menuItems; track item.link) {
         <li>
           <a [routerLink]="item.link" routerLinkActive="active">
-            {{ item.label }}
+            <lucide-icon [img]="item.icon" [size]="20" class="icon"></lucide-icon>
+            <span>{{ item.label }}</span>
           </a>
         </li>
       }

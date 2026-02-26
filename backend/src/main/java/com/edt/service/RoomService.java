@@ -7,14 +7,13 @@ import org.springframework.stereotype.Service;
 import com.edt.dto.RoomDto;
 import com.edt.repository.RoomRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class RoomService {
 
     private final RoomRepository roomRepository;
-
-    public RoomService(RoomRepository roomRepository) {
-        this.roomRepository = roomRepository;
-    }
 
     public List<RoomDto> getAllRooms() {
         return roomRepository.findAll().stream()

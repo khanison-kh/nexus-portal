@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.edt.dto.IndividualRoomUsageStatsDto;
 import com.edt.dto.RoomUsageStatsDto;
 import com.edt.service.StatisticsService;
 
@@ -30,5 +31,13 @@ public class StatisticsController {
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
         return ResponseEntity.ok(statisticsService.getRoomUsageStats(startDate, endDate));
+    }
+
+    @GetMapping("/rooms/individual")
+    public ResponseEntity<List<IndividualRoomUsageStatsDto>> getIndividualRoomUsageStats(
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+        return ResponseEntity.ok(statisticsService.getIndividualRoomUsageStats(startDate, endDate));
     }
 }

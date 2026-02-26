@@ -1,5 +1,11 @@
 <div class="timetable-container">
   <div class="timetable-header">
+    <edt-week-selector
+      [currentWeekStart]="currentWeekStart()"
+      [minDate]="minDate"
+      [maxDate]="maxDate"
+      (weekStartChange)="onWeekStartChange($event)"
+    ></edt-week-selector>
     <edt-group-selector
       [studentGroupCodes]="studentGroupCodes()"
       [isLoading]="isLoading()"
@@ -8,12 +14,6 @@
       (selectedGroupsChange)="onSelectedGroupsChange($event)"
       (clearGroups)="onClearGroups()"
     ></edt-group-selector>
-    <edt-week-selector
-      [currentWeekStart]="currentWeekStart()"
-      [minDate]="minDate"
-      [maxDate]="maxDate"
-      (weekStartChange)="onWeekStartChange($event)"
-    ></edt-week-selector>
   </div>
 
   <div class="timetable">

@@ -1,6 +1,8 @@
 package com.edt.dto;
 
-public record LocationUsageStatsDto(
+public record IndividualRoomUsageStatsDto(
+    Long roomId,
+    String roomName,
     String roomType,
     int totalSlots,
     int usedSlots,

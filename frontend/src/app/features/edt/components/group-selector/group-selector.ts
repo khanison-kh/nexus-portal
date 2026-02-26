@@ -107,4 +107,8 @@ export class GroupSelector {
   onClearGroups(): void {
     this.clearGroups.emit();
   }
+
+  clearSearch(): void {
+    this.searchTerm.set('');
+  }
 }

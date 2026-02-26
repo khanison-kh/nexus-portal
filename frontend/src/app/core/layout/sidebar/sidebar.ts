@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { Bell, Calendar, ChartColumn, House, LucideAngularModule, Tag, User } from 'lucide-angular';
 import { AuthService } from '../../auth/services/auth';
 
 interface MenuItem {
   label: string;
   link: string;
+  icon?: any; //
   roles: string[]; // Which roles can see this item
 }
 
@@ -20,7 +22,7 @@ const ROLES = {
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterModule],
+  imports: [RouterModule, LucideAngularModule],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
@@ -29,13 +31,42 @@ export class Sidebar implements OnInit {
   userRole: string | null = null;
 
   private allMenuItems: MenuItem[] = [
-    { label: 'Accueil', link: '/dashboard', roles: ROLES.ALL_AUTHENTICATED },
-    { label: 'Emploi du temps', link: '/edt', roles: ROLES.ALL_AUTHENTICATED },
-    { label: 'Utilisateurs', link: '/users', roles: [ROLES.ADMIN] },
-    { label: 'Salles', link: '/rooms', roles: [ROLES.ADMIN] },
-    { label: 'Statistiques', link: '/statistics', roles: [ROLES.ADMIN] },
-    { label: 'Tickets', link: '/tickets', roles: ROLES.STAFF },
-    { label: 'Notifications', link: '/notifications', roles: ROLES.ALL_AUTHENTICATED },
+    {
+      label: 'Accueil',
+      link: '/dashboard',
+      icon: House,
+      roles: ROLES.ALL_AUTHENTICATED,
+    },
+    {
+      label: 'Emploi du temps',
+      link: '/edt',
+      icon: Calendar,
+      roles: ROLES.ALL_AUTHENTICATED,
+    },
+    {
+      label: 'Utilisateurs',
+      link: '/users',
+      icon: User,
+      roles: [ROLES.ADMIN],
+    },
+    {
+      label: 'Tickets',
+      link: '/tickets',
+      icon: Tag,
+      roles: ROLES.STAFF,
+    },
+    {
+      label: 'Notifications',
+      link: '/notifications',
+      icon: Bell,
+      roles: ROLES.ALL_AUTHENTICATED,
+    },
+    {
+      label: 'Statistiques',
+      link: '/statistiques',
+      icon: ChartColumn,
+      roles: [ROLES.ADMIN],
+    },
   ];
 
   constructor(private authService: AuthService) {}

@@ -1,53 +1,67 @@
-<div class="statistics-container">
-  <header class="statistics-header">
-    <h1>Statistiques d'occupation des salles</h1>
-    <p>Consultez l'utilisation des salles par type sur différentes périodes.</p>
-  </header>
-
-  <div class="filters-section">
-    <div class="filter-group">
-      <span class="filter-label">Période :</span>
-      <div class="radio-options">
-        @for (option of periodOptions; track option.value) {
-          <label class="radio-label">
-            <input
-              type="radio"
-              name="periodType"
-              [value]="option.value"
-              [(ngModel)]="selectedPeriodType"
-              (change)="onPeriodTypeChange()"
-            />
-            {{ option.label }}
-          </label>
-        }
-      </div>
-    </div>
-
-    @if (selectedPeriodType === 'WEEK') {
-      <div class="week-selector-container">
-        <edt-week-selector
-          [currentWeekStart]="currentWeekStart()"
-          [minDate]="minDate"
-          [maxDate]="maxDate"
-          (weekStartChange)="onWeekStartChange($event)"
-        ></edt-week-selector>
-      </div>
-    }
-  </div>
-
+<div class="main-content-wrapper">
   <div class="content-section">
     @if (isLoading) {
       <div class="loading-spinner">
         <p>Chargement des statistiques...</p>
       </div>
     } @else if (stats.length > 0) {
-      <div class="chart-container">
-        <div echarts [options]="chartOption" class="echarts-instance"></div>
+      <div class="charts-grid">
+        <div class="chart-container">
+          <div echarts [options]="chartOption" class="echarts-instance"></div>
+        </div>
+        <div class="chart-container">
+          <div echarts [options]="individualChartOption" class="echarts-instance"></div>
+        </div>
       </div>
     } @else {
       <div class="no-data">
         <p>Aucune donnée disponible pour cette période.</p>
       </div>
     }
+  </div>
+
+  <div class="filters-section">
+    <div class="filter-group">
+      <span class="filter-label">Période :</span>
+      <div class="radio-options">
+        @for (option of periodOptions; track option.value) {
+          <div class="radio-option-container">
+            <label class="radio-label">
+              <input
+                type="radio"
+                name="periodType"
+                [value]="option.value"
+                [(ngModel)]="selectedPeriodType"
+                (change)="onPeriodTypeChange()"
+              />
+              {{ option.label }}
+            </label>
+
+            @if (selectedPeriodType === option.value) {
+              @if (option.value === 'WEEK') {
+                <div class="week-selector-container">
+                  <edt-week-selector
+                    [currentWeekStart]="currentWeekStart()"
+                    [minDate]="minDate"
+                    [maxDate]="maxDate"
+                    (weekStartChange)="onWeekStartChange($event)"
+                  ></edt-week-selector>
+                </div>
+              }
+              @if (option.value === 'DAY') {
+                <div class="day-selector-container">
+                  <edt-day-selector
+                    [currentDay]="currentDay()"
+                    [minDate]="minDate"
+                    [maxDate]="maxDate"
+                    (dayChange)="onDayChange($event)"
+                  ></edt-day-selector>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
   </div>
 </div>
