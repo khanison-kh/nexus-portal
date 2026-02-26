@@ -41,17 +41,17 @@ export class Sidebar implements OnInit {
   userRole: string | null = null;
 
   private allMenuItems: MenuItem[] = [
-    { label: 'Accueil', link: '/dashboard', icon: House, roles: ROLES.ALL_AUTHENTICATED },
-    { label: 'Emploi du temps', link: '/edt', icon: Calendar, roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Accueil', link: '/dashboard', icon: House, roles: [ROLES.ADMIN, 'SECRETARY', 'EDT_SUPERVISOR'] },
+    { label: 'Emploi du temps', link: '/edt', icon: Calendar, roles: [...ROLES.ALL_AUTHENTICATED, 'SECRETARY', 'EDT_SUPERVISOR'] },
     { label: 'Utilisateurs', link: '/utilisateurs', icon: User, roles: [ROLES.ADMIN] },
     { label: 'Salles', link: '/salles', icon: MapPin, roles: [ROLES.ADMIN] },
     { label: 'Tickets', link: '/tickets', icon: Ticket, roles: [ROLES.TEACHER] },
-    { label: 'Notifications', link: '/notifications', icon: Bell, roles: ROLES.ALL_AUTHENTICATED },
+    { label: 'Notifications', link: '/notifications', icon: Bell, roles: [...ROLES.ALL_AUTHENTICATED, 'SECRETARY', 'EDT_SUPERVISOR'] },
     { label: 'Paramètres', link: '/parametres', icon: Settings, roles: [ROLES.ADMIN] },
     { label: 'Statistiques', link: '/statistiques', icon: ChartColumn, roles: [ROLES.ADMIN] },
   ];
 
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService) { }
 
   ngOnInit() {
     this.userRole = this.authService.getUserRole();

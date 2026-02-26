@@ -33,12 +33,12 @@ import lombok.extern.slf4j.Slf4j;
  * Service to handle bulk import and export of user accounts.
  *
  * File format (semicolon-separated, one user per line):
- *   nom;prenom;adresseMail;typeCompte;groupe;numeroICS
+ * nom;prenom;adresseMail;typeCompte;groupe;numeroICS
  *
  * Email auto-generation rules:
- *   - Spaces in names replaced by '-', accents removed, lowercased
- *   - Student : nom.prenom@etu.univ-lyon1.fr
- *   - Teacher/Vacataire : nom.prenom@univ-lyon1.fr
+ * - Spaces in names replaced by '-', accents removed, lowercased
+ * - Student : nom.prenom@etu.univ-lyon1.fr
+ * - Teacher/Vacataire : nom.prenom@univ-lyon1.fr
  */
 @Service
 @RequiredArgsConstructor
@@ -56,7 +56,8 @@ public class UserImportExportService {
     // IMPORT
     // -------------------------------------------------------------------------
 
-    public record ImportReport(int created, int skipped, int errors, List<String> errorMessages) {}
+    public record ImportReport(int created, int skipped, int errors, List<String> errorMessages) {
+    }
 
     @Transactional
     public ImportReport importFromFile(MultipartFile file) throws IOException {
@@ -72,12 +73,15 @@ public class UserImportExportService {
                 lineNumber++;
                 line = line.trim();
                 // Skip empty lines and header
-                if (line.isBlank() || line.toLowerCase().startsWith("nom")) continue;
+                if (line.isBlank() || line.toLowerCase().startsWith("nom"))
+                    continue;
 
                 try {
                     boolean wasCreated = processLine(line, lineNumber);
-                    if (wasCreated) created++;
-                    else skipped++;
+                    if (wasCreated)
+                        created++;
+                    else
+                        skipped++;
                 } catch (Exception e) {
                     errors++;
                     errorMessages.add("Ligne " + lineNumber + ": " + e.getMessage());
@@ -91,26 +95,28 @@ public class UserImportExportService {
     }
 
     /**
-     * Processes a single CSV line. Returns true if created, false if skipped (duplicate).
+     * Processes a single CSV line. Returns true if created, false if skipped
+     * (duplicate).
      */
     private boolean processLine(String line, int lineNumber) {
         String[] parts = line.split(";", -1);
         if (parts.length < 4) {
-            throw new IllegalArgumentException("Format invalide, colonnes insuffisantes (attendu: nom;prenom;mail;typeCompte[;groupe][;numeroICS])");
+            throw new IllegalArgumentException(
+                    "Format invalide, colonnes insuffisantes (attendu: nom;prenom;mail;typeCompte[;groupe][;numeroICS])");
         }
 
-        String nom       = parts[0].trim();
-        String prenom    = parts[1].trim();
+        String nom = parts[0].trim();
+        String prenom = parts[1].trim();
         String mailInput = parts[2].trim();
-        String type      = parts[3].trim().toLowerCase();
-        String groupe    = parts.length > 4 ? parts[4].trim() : "";
-        String icsStr    = parts.length > 5 ? parts[5].trim() : "";
+        String type = parts[3].trim().toLowerCase();
+        String groupe = parts.length > 4 ? parts[4].trim() : "";
+        String icsStr = parts.length > 5 ? parts[5].trim() : "";
 
         // Determine role
         UserRole role = switch (type) {
-            case "etudiant"   -> UserRole.STUDENT;
+            case "etudiant" -> UserRole.STUDENT;
             case "enseignant" -> UserRole.TEACHER;
-            case "vacataire"  -> UserRole.TEACHER;
+            case "vacataire" -> UserRole.TEACHER;
             default -> throw new IllegalArgumentException("typeCompte inconnu: '" + type + "'");
         };
 
@@ -123,8 +129,8 @@ public class UserImportExportService {
             return false;
         }
 
-        // Default password: prenom.nom (normalized)
-        String password = normalize(prenom) + "." + normalize(nom);
+        // Default password: Test123@
+        String password = "Test123@";
 
         // Create User account
         Role roleEntity = roleRepository.findByName(role)
@@ -139,7 +145,10 @@ public class UserImportExportService {
         // Parse optional ADE resource ID
         Integer adeId = null;
         if (!icsStr.isBlank()) {
-            try { adeId = Integer.parseInt(icsStr); } catch (NumberFormatException ignored) {}
+            try {
+                adeId = Integer.parseInt(icsStr);
+            } catch (NumberFormatException ignored) {
+            }
         }
 
         // Create Person sub-entity
@@ -226,11 +235,11 @@ public class UserImportExportService {
             }
 
             sb.append(nom).append(";")
-              .append(prenom).append(";")
-              .append(email).append(";")
-              .append(type).append(";")
-              .append(groupe).append(";")
-              .append(ics).append("\n");
+                    .append(prenom).append(";")
+                    .append(email).append(";")
+                    .append(type).append(";")
+                    .append(groupe).append(";")
+                    .append(ics).append("\n");
         });
 
         return sb.toString().getBytes(StandardCharsets.UTF_8);
@@ -253,14 +262,17 @@ public class UserImportExportService {
         return n + "." + p + "@" + domain;
     }
 
-    /** Normalizes a name part: lowercase, remove accents, replace spaces with '-'. */
+    /**
+     * Normalizes a name part: lowercase, remove accents, replace spaces with '-'.
+     */
     private static String normalize(String s) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         String nfd = Normalizer.normalize(s, Normalizer.Form.NFD);
         return nfd.replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
-                  .toLowerCase()
-                  .trim()
-                  .replace(" ", "-");
+                .toLowerCase()
+                .trim()
+                .replace(" ", "-");
     }
 
     private static String nvl(String s) {

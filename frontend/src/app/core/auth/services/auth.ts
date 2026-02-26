@@ -15,7 +15,7 @@ export class AuthService {
   private apiUrl = 'http://localhost:8080/api/auth';
   private readonly tokenKey = 'auth_token';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   register(userData: RegisterRequest): Observable<AuthResponse> {
     // Force role to STUDENT just in case, though backend enforces it too.
@@ -78,6 +78,28 @@ export class AuthService {
     try {
       const decoded = jwtDecode<JwtPayload>(token);
       return decoded.sub || null; // 'sub' usually holds the username/email
+    } catch (e) {
+      return null;
+    }
+  }
+
+  getTeacherId(): number | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.teacherId || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  getGroupCode(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.groupCode || null;
     } catch (e) {
       return null;
     }

@@ -10,6 +10,7 @@ import { EdtService } from './services/edt-service';
 import { StudentGroupDto, StudentGroupService } from './services/student-group';
 import { formatWeekStart, getParisDateParts, getWeekStart } from './utils/date-utils';
 import { layoutOverlaps } from './utils/layout-utils';
+import { AuthService } from '../../core/auth/services/auth';
 
 @Component({
   selector: 'app-edt',
@@ -20,6 +21,7 @@ import { layoutOverlaps } from './utils/layout-utils';
 export class Edt implements OnInit {
   private readonly studentGroupService = inject(StudentGroupService);
   private readonly timetableService = inject(EdtService);
+  private readonly authService = inject(AuthService);
 
   readonly days = DAYS;
   readonly hours = HOURS;
@@ -42,6 +44,9 @@ export class Edt implements OnInit {
   events = signal<EdtEvent[]>([]);
   selectedEvent = signal<EdtEvent | null>(null);
 
+  // Track if we are currently displaying a specific teacher's auto-loaded schedule
+  isViewingTeacherSchedule = signal<boolean>(false);
+
   studentGroupCodes = computed(() => this.studentGroups().map((g) => g.code));
 
   daysWithDates = computed(() => {
@@ -54,28 +59,42 @@ export class Edt implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadStudentGroups();
+    const role = this.authService.getUserRole();
+    if (role === 'TEACHER') {
+      const teacherId = this.authService.getTeacherId();
+      if (teacherId) {
+        this.isViewingTeacherSchedule.set(true);
+        this.loadTeacherTimetable(teacherId);
+        this.loadStudentGroups(false);
+      } else {
+        this.loadStudentGroups(true);
+      }
+    } else if (role === 'STUDENT') {
+      const groupCode = this.authService.getGroupCode();
+      if (groupCode) {
+        this.selectedGroups.set(new Set([groupCode]));
+      }
+      this.loadStudentGroups(true);
+    } else {
+      this.loadStudentGroups(true);
+    }
   }
 
-  private loadStudentGroups(): void {
+  private loadStudentGroups(autoLoadTimetable: boolean): void {
     this.isLoading.set(true);
     this.error.set(null);
 
     this.studentGroupService.getAllStudentGroups().subscribe({
       next: (groups) => {
         this.studentGroups.set(groups);
-        if (groups.length > 0) {
+        if (autoLoadTimetable && groups.length > 0 && this.selectedGroups().size > 0) {
           this.loadTimetableForSelectedGroups();
-        } else {
-          this.events.set([]);
         }
         this.isLoading.set(false);
       },
       error: (err) => {
         console.error('Error loading student groups:', err);
         this.error.set('Failed to load student groups');
-        this.selectedGroups.set(new Set());
-        this.events.set([]);
         this.isLoading.set(false);
       },
     });
@@ -83,17 +102,41 @@ export class Edt implements OnInit {
 
   onSelectedGroupsChange(groups: Set<string>): void {
     this.selectedGroups.set(groups);
+    this.isViewingTeacherSchedule.set(false);
     this.loadTimetableForSelectedGroups();
   }
 
   onClearGroups(): void {
     this.selectedGroups.set(new Set());
+    this.isViewingTeacherSchedule.set(false);
     this.events.set([]);
   }
 
   onWeekStartChange(date: Date): void {
     this.currentWeekStart.set(date);
-    this.loadTimetableForSelectedGroups();
+    if (this.isViewingTeacherSchedule()) {
+      const teacherId = this.authService.getTeacherId();
+      if (teacherId) this.loadTeacherTimetable(teacherId);
+    } else {
+      this.loadTimetableForSelectedGroups();
+    }
+  }
+
+  private loadTeacherTimetable(teacherId: number): void {
+    this.timetableLoading.set(true);
+    this.timetableError.set(null);
+    this.timetableService.getTimetableForTeacherWeek(teacherId, this.currentWeekStart()).subscribe({
+      next: (events) => {
+        this.events.set(this.mergeEvents(events));
+        this.timetableLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading teacher timetable:', err);
+        this.timetableError.set('Failed to load schedule for teacher');
+        this.events.set([]);
+        this.timetableLoading.set(false);
+      }
+    });
   }
 
   private loadTimetableForSelectedGroups(): void {

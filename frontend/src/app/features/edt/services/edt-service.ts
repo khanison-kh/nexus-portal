@@ -15,4 +15,18 @@ export class EdtService {
 
     return this.http.get<EdtEvent[]>(this.apiUrl, { params });
   }
+
+  getTimetableForTeacherWeek(teacherId: number, weekStartDt: Date): Observable<EdtEvent[]> {
+    const start = new Date(weekStartDt);
+    const end = new Date(weekStartDt);
+    end.setDate(end.getDate() + 7);
+
+    // Using specific endpoint /by-period which expects Instant formats like ISO strings
+    const params = new HttpParams()
+      .set('start', start.toISOString())
+      .set('end', end.toISOString())
+      .set('teacherId', teacherId.toString());
+
+    return this.http.get<EdtEvent[]>(`${this.apiUrl}/by-period`, { params });
+  }
 }
