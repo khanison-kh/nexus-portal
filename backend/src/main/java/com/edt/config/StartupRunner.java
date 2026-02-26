@@ -1,5 +1,6 @@
 package com.edt.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -17,8 +18,16 @@ public class StartupRunner implements CommandLineRunner {
     private final IcsSynchronizationService icsSynchronizationService;
     private final StudentGroupRepository studentGroupRepository;
 
+    @Value("${edt.ics.discovery-enabled:false}")
+    private boolean discoveryEnabled;
+
     @Override
     public void run(String... args) throws Exception {
+        if (!discoveryEnabled) {
+            log.info("ADE Resource Discovery is DISABLED (edt.ics.discovery-enabled=false). Skipping.");
+            return;
+        }
+
         log.info("Startup Check: Verifying ADE Resource Discovery...");
 
         // if we have no groups with IDs, run discovery

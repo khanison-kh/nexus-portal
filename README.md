@@ -46,24 +46,10 @@ Si vous souhaitez lancer l'application sans utiliser Docker pour le Backend et l
 
    ```bash
    cd backend
-   ```
-
-   **Sur macOS / Linux :**
-
-   ```bash
    ./run.sh
    ```
-
-   **Sur Windows :**
-   Double-cliquez sur `run.bat` ou lancez :
-
-   ```cmd
-   run.bat
-   ```
-
-   > **Note importante** : Ces scripts sont fournis pour s'assurer que vous utilisez **Java 21**. Si vous utilisez `mvnw` directement avec une autre version de Java (ex: Java 24), vous aurez des erreurs de compilation (Lombok).
-
-   _Les fichiers exportés (groups_ids.txt, etc.) apparaîtront dans `backend/src/main/resources`._
+   > **Note importante** : Le script `./run.sh` est requis pour forcer l'entiercement de Java 21 et éviter les incompatibilités avec Lombok sur les systèmes utilisant Java 24 par défaut.
+   *Les fichiers exportés (groups_ids.txt, etc.) apparaîtront dans `backend/src/main/resources`.*
 
 3. **Lancer le Frontend :**
    ```bash

@@ -1,0 +1,226 @@
+:host {
+  display: block;
+}
+
+.admin-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background: url('../../../assets/landing-bg-new.png') no-repeat center center fixed;
+  background-size: cover;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden; /* Sidebar/Scroll handling */
+}
+
+.sidebar-wrapper {
+  /* SideBar is typically fixed width */
+  flex-shrink: 0;
+  z-index: 100;
+}
+
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.4); /* Overlay tint */
+  backdrop-filter: blur(5px);
+  position: relative;
+  overflow-y: auto; /* Scroll content */
+}
+
+.content-area {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.welcome-header {
+  margin-bottom: 2rem;
+  animation: fadeSlideDown 0.6s ease-out;
+}
+
+.welcome-header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1a1f24;
+  margin: 0 0 0.5rem 0;
+}
+
+.welcome-header p {
+  color: #495057;
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Glass Cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.1);
+  padding: 1.5rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  animation: fadeSlideUp 0.6s ease-out forwards;
+}
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+.stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+.card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+}
+.card-icon .material-icons { font-size: 28px; }
+
+.card-icon.blue   { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.card-icon.purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+.card-icon.green  { background: linear-gradient(135deg, #10b981, #059669); }
+.card-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+/* Statuts tickets */
+.sub-stats .pending  { color: #d97706; font-weight: 600; }
+.sub-stats .approved { color: #059669; font-weight: 600; }
+.sub-stats .rejected { color: #dc2626; font-weight: 600; }
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-info .label {
+  font-size: 0.9rem;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+
+.card-info .value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.card-info .value.status-ok {
+  color: #059669; /* Green text for status */
+  font-size: 1.4rem;
+  margin-top: 0.3rem;
+}
+
+.sub-stats {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sub-text {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+/* Graph Card */
+.graph-card {
+  animation: fadeSlideUp 0.8s ease-out forwards;
+  animation-delay: 0.4s;
+  opacity: 0; /* Star hidden */
+  padding: 0; /* Header/Content split handled inside */
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.card-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #334155;
+}
+
+.chart-container {
+  padding: 1.5rem;
+  padding-bottom: 1rem;
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-svg {
+  flex: 1;
+  width: 100%;
+  overflow: visible;
+}
+
+.chart-line {
+  stroke: #3b82f6;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 4px 6px rgba(59, 130, 246, 0.3));
+}
+
+.chart-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* Animations */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .admin-layout {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar-wrapper {
+    height: auto;
+    width: 100%;
+    /* Sidebar responsive handling usually done within the component itself,
+       but layout needs to flow vertically on mobile */
+  }
+}

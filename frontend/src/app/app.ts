@@ -23,7 +23,12 @@ export class App {
         this.showHeaderAndSidebar = !(
           url === '/' ||
           url.includes('/login') ||
-          url.includes('/register')
+          url.includes('/register') ||
+          url.includes('/dashboard') ||
+          url.includes('/users') ||
+          url.includes('/rooms') ||
+          url.includes('/tickets') ||
+          url.includes('/settings')
         );
       });
   }

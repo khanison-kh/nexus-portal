@@ -1,0 +1,19 @@
+nom;prenom;adresseMail;typeCompte;groupe;numeroICS
+DUPONT;Jean;;etudiant;G2S3A;12096
+MARTIN;Sophie;;etudiant;G3S1B;12425
+BERNARD;Lucas;;etudiant;BUT3RA2A;14059
+LEROY;Emma;;etudiant;G1S1A;12096
+MOREAU;Louis;;etudiant;G4S3B;35718
+DURAND;Alice;;etudiant;G5S2A;51554
+PETIT;Hugo;;etudiant;G2S3B;35713
+ROUX;Lea;;etudiant;G1S4A;
+GARCIA;Thomas;;etudiant;BUT3DACS;6048
+FOURNIER;Chloe;;etudiant;LP DevOps;9319
+LAMBERT;Pierre;;enseignant;;67890
+GIRARD;Marie;;enseignant;;12419
+BONNET;Antoine;;enseignant;;51552
+FONTAINE;Julie;;vacataire;;
+ROUSSEAU;Nicolas;;vacataire;;
+MOREL;Claire;;enseignant;;35714
+SIMON;David;;enseignant;;12424
+LEFEBVRE;Isabelle;;vacataire;;

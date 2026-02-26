@@ -27,8 +27,14 @@ export const routes: Routes = [
   {
     path: 'tickets',
     canActivate: [authGuard],
-    title: 'Nexus Portal - Tickets',
-    loadComponent: () => import('./features/tickets/tickets').then((m) => m.Tickets),
+    loadComponent: () =>
+      import('./pages/tickets/tickets.component').then((m) => m.TicketsComponent),
+  },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
   },
   {
     path: 'edt',

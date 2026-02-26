@@ -1,7 +1,6 @@
 package com.edt.service;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -118,42 +117,21 @@ public class IcsSynchronizationService {
         }
         event.setRooms(rooms);
 
-        // Resolve Teachers
+        // Resolve Teachers — lookup by full name (lastName stores "NOM PRENOM"), no auto-creation
         Set<Teacher> teachers = new HashSet<>();
         if (parsed.teachers() != null) {
             for (String teacherName : parsed.teachers()) {
-                 // Parse name into first and last
-                 String normalized = teacherName == null ? "" : teacherName.trim().replaceAll("\\s+", " ");
-                 String firstName = "";
-                 String lastName = "";
-
-                 if (!normalized.isEmpty()) {
-                     String[] parts = normalized.split(" ");
-                     if (parts.length == 1) {
-                         lastName = parts[0];
-                     } else {
-                         firstName = parts[parts.length - 1];
-                         lastName = String.join(" ", Arrays.copyOf(parts, parts.length - 1));
-                     }
-                 }
-
-                 // Search by lastName only
-                 List<Teacher> found = teacherRepository.findByLastNameIgnoreCase(lastName);
-                 if (!found.isEmpty()) {
-                     teachers.addAll(found);
-                 } else {
-                     // Auto-create teacher if not found
-                     Teacher newTeacher = new Teacher();
-                     newTeacher.setLastName(lastName);
-                     newTeacher.setFirstName(firstName);
-                     teachers.add(teacherRepository.save(newTeacher));
-                     log.info("Auto-created new teacher: {}", teacherName);
-                 }
+                if (teacherName == null || teacherName.isBlank()) continue;
+                teacherRepository.findByFullName(teacherName.trim())
+                        .ifPresentOrElse(
+                            teachers::add,
+                            () -> log.debug("Teacher not found in DB, skipping: '{}'", teacherName.trim())
+                        );
             }
         }
         event.setTeachers(teachers);
 
-        // Resolve Student Groups
+        // Resolve Student Groups — lookup by enum code, no auto-creation (unchanged)
         Set<StudentGroup> groups = new HashSet<>();
         if (parsed.studentGroups() != null) {
             for (String groupStr : parsed.studentGroups()) {
@@ -170,6 +148,7 @@ public class IcsSynchronizationService {
 
         timetableEventRepository.save(event);
     }
+
 
     /**
      * One-time discovery method to map ADE IDs to database entities.
