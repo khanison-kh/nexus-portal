@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
  * REST controller for managing student groups.
  */
 @RestController
-@RequestMapping("/api/test/student-groups")
+@RequestMapping("/api/student-groups")
 @RequiredArgsConstructor
 @CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
 public class StudentGroupController {
@@ -25,7 +25,7 @@ public class StudentGroupController {
     private final StudentGroupService studentGroupService;
 
     /**
-     * GET /api/test/student-groups : Get all student groups
+     * GET /api/student-groups : Get all student groups
      *
      * @return the ResponseEntity with status 200 (OK) and the list of student groups in body
      */

@@ -1,10 +1,6 @@
 <div class="admin-layout">
-  <app-side-bar class="sidebar-wrapper"></app-side-bar>
-
   <div class="main-wrapper">
-    <app-header></app-header>
     <div class="content-area">
-
       <div class="settings-page-header">
         <div>
           <h1><span class="material-icons">settings</span> Paramètres</h1>
@@ -29,7 +25,6 @@
       </div>
 
       <div class="settings-grid" *ngIf="!isLoading && !hasError">
-
         <!-- Section: Comptes -->
         <div class="settings-card glass-card">
           <div class="card-header">
@@ -51,9 +46,16 @@
                 class="setting-input"
                 [(ngModel)]="form.default_password"
                 placeholder="Mot de passe"
-                autocomplete="new-password">
-              <button class="toggle-pw" (click)="showPassword = !showPassword" title="Afficher/masquer">
-                <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+                autocomplete="new-password"
+              />
+              <button
+                class="toggle-pw"
+                (click)="showPassword = !showPassword"
+                title="Afficher/masquer"
+              >
+                <span class="material-icons">{{
+                  showPassword ? 'visibility_off' : 'visibility'
+                }}</span>
               </button>
             </div>
           </div>
@@ -64,9 +66,14 @@
               <span class="setting-desc">{{ getDescription('max_teacher_constraints') }}</span>
             </div>
             <div class="setting-control">
-              <input type="number" class="setting-input small"
+              <input
+                type="number"
+                class="setting-input small"
                 [(ngModel)]="form.max_teacher_constraints"
-                min="0" max="100" placeholder="5">
+                min="0"
+                max="100"
+                placeholder="5"
+              />
               <span class="unit-label">contraintes</span>
             </div>
           </div>
@@ -108,13 +115,17 @@
 
           <!-- Aperçu visuel de la plage -->
           <div class="timeline-preview">
-            <span class="material-icons" style="color:#64748b;font-size:18px">info_outline</span>
-            <span>Aperçu : <strong>{{ formatHour(+form.schedule_start_hour) }}</strong> → <strong>{{ formatHour(+form.schedule_end_hour) }}</strong>
-              ({{ +form.schedule_end_hour - +form.schedule_start_hour }}h de planning affiché)</span>
+            <span class="material-icons" style="color: #64748b; font-size: 18px">info_outline</span>
+            <span
+              >Aperçu : <strong>{{ formatHour(+form.schedule_start_hour) }}</strong> →
+              <strong>{{ formatHour(+form.schedule_end_hour) }}</strong> ({{
+                +form.schedule_end_hour - +form.schedule_start_hour
+              }}h de planning affiché)</span
+            >
           </div>
         </div>
-
-      </div><!-- /settings-grid -->
+      </div>
+      <!-- /settings-grid -->
 
       <!-- Save button -->
       <div class="save-bar" *ngIf="!isLoading && !hasError">
@@ -124,7 +135,6 @@
           {{ saveLoading ? 'Enregistrement...' : 'Enregistrer les paramètres' }}
         </button>
       </div>
-
     </div>
   </div>
 </div>

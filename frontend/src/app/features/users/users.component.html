@@ -1,12 +1,14 @@
 <div class="admin-layout">
-  <app-side-bar class="sidebar-wrapper"></app-side-bar>
-
   <!-- Hidden file input for import -->
-  <input #fileInput type="file" accept=".csv,.txt" style="display:none" (change)="onFileSelected($event)">
+  <input
+    #fileInput
+    type="file"
+    accept=".csv,.txt"
+    style="display: none"
+    (change)="onFileSelected($event)"
+  />
 
   <div class="main-wrapper">
-    <app-header></app-header>
-
     <div class="content-area">
       <div class="page-header">
         <div>
@@ -23,9 +25,10 @@
         <span class="material-icons">check_circle</span>
         <span>
           Import terminé —
-          <strong>{{ importReport.created }} créé(s)</strong>,
-          {{ importReport.skipped }} ignoré(s)
-          <span *ngIf="importReport.errors > 0">, <span class="err">{{ importReport.errors }} erreur(s)</span></span>
+          <strong>{{ importReport.created }} créé(s)</strong>, {{ importReport.skipped }} ignoré(s)
+          <span *ngIf="importReport.errors > 0"
+            >, <span class="err">{{ importReport.errors }} erreur(s)</span></span
+          >
         </span>
         <button class="toast-close" (click)="dismissImportReport()">
           <span class="material-icons">close</span>
@@ -41,34 +44,55 @@
 
       <!-- Search Bar -->
       <div class="search-container">
-        <input type="text" placeholder="Rechercher par nom, prénom ou e-mail..." [(ngModel)]="searchTerm" (input)="search()">
+        <input
+          type="text"
+          placeholder="Rechercher par nom, prénom ou e-mail..."
+          [(ngModel)]="searchTerm"
+          (input)="search()"
+        />
         <span class="material-icons search-icon">search</span>
       </div>
 
       <!-- Stats Cards -->
       <div class="stats-row">
-        <div class="glass-card stat-item" [class.active-filter]="activeRoleFilter === ''" (click)="setRoleFilter('')">
+        <div
+          class="glass-card stat-item"
+          [class.active-filter]="activeRoleFilter === ''"
+          (click)="setRoleFilter('')"
+        >
           <div class="icon blue"><span class="material-icons">groups</span></div>
           <div class="info">
             <span class="value">{{ totalUsers }}</span>
             <span class="label">Tous</span>
           </div>
         </div>
-        <div class="glass-card stat-item" [class.active-filter]="activeRoleFilter === 'STUDENT'" (click)="setRoleFilter('STUDENT')">
+        <div
+          class="glass-card stat-item"
+          [class.active-filter]="activeRoleFilter === 'STUDENT'"
+          (click)="setRoleFilter('STUDENT')"
+        >
           <div class="icon purple"><span class="material-icons">school</span></div>
           <div class="info">
             <span class="value">{{ totalStudents }}</span>
             <span class="label">Étudiants</span>
           </div>
         </div>
-        <div class="glass-card stat-item" [class.active-filter]="activeRoleFilter === 'TEACHER'" (click)="setRoleFilter('TEACHER')">
+        <div
+          class="glass-card stat-item"
+          [class.active-filter]="activeRoleFilter === 'TEACHER'"
+          (click)="setRoleFilter('TEACHER')"
+        >
           <div class="icon orange"><span class="material-icons">cast_for_education</span></div>
           <div class="info">
             <span class="value">{{ totalTeachers }}</span>
             <span class="label">Enseignants</span>
           </div>
         </div>
-        <div class="glass-card stat-item" [class.active-filter]="activeRoleFilter === 'ADMINISTRATOR'" (click)="setRoleFilter('ADMINISTRATOR')">
+        <div
+          class="glass-card stat-item"
+          [class.active-filter]="activeRoleFilter === 'ADMINISTRATOR'"
+          (click)="setRoleFilter('ADMINISTRATOR')"
+        >
           <div class="icon red"><span class="material-icons">admin_panel_settings</span></div>
           <div class="info">
             <span class="value">{{ totalAdmins }}</span>
@@ -117,7 +141,8 @@
           </div>
 
           <div class="list-footer" *ngIf="!isLoading && !hasError">
-            {{ filteredUsers.length }} résultat{{ filteredUsers.length > 1 ? 's' : '' }} — cliquer sur une ligne pour voir les détails
+            {{ filteredUsers.length }} résultat{{ filteredUsers.length > 1 ? 's' : '' }} — cliquer
+            sur une ligne pour voir les détails
           </div>
         </div>
 
@@ -130,7 +155,11 @@
                 <span class="material-icons csv">description</span> Exporter en CSV
               </button>
               <div class="divider"></div>
-              <button class="btn-action import" (click)="onImportClick()" [disabled]="importLoading">
+              <button
+                class="btn-action import"
+                (click)="onImportClick()"
+                [disabled]="importLoading"
+              >
                 <span class="material-icons spinning" *ngIf="importLoading">sync</span>
                 <span class="material-icons" *ngIf="!importLoading">file_upload</span>
                 {{ importLoading ? 'Import en cours...' : 'Importer (CSV / TXT)' }}
@@ -164,7 +193,6 @@
 <!-- ================================================================== -->
 <div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
   <div class="modal-card" (click)="$event.stopPropagation()">
-
     <!-- Modal Header -->
     <div class="modal-header">
       <div class="modal-avatar" [ngClass]="selectedUser?.role?.toLowerCase()">
@@ -173,10 +201,12 @@
       <div class="modal-title-block">
         <h2 *ngIf="!isEditing">{{ selectedUser?.firstName }} {{ selectedUser?.lastName }}</h2>
         <div class="edit-name-row" *ngIf="isEditing">
-          <input class="modal-input" [(ngModel)]="editForm.firstName" placeholder="Prénom">
-          <input class="modal-input" [(ngModel)]="editForm.lastName" placeholder="Nom">
+          <input class="modal-input" [(ngModel)]="editForm.firstName" placeholder="Prénom" />
+          <input class="modal-input" [(ngModel)]="editForm.lastName" placeholder="Nom" />
         </div>
-        <span class="role-badge" [ngClass]="selectedUser?.role?.toLowerCase()">{{ getRoleLabel(selectedUser?.role ?? '') }}</span>
+        <span class="role-badge" [ngClass]="selectedUser?.role?.toLowerCase()">{{
+          getRoleLabel(selectedUser?.role ?? '')
+        }}</span>
       </div>
       <button class="modal-close-btn" (click)="closeModal()">
         <span class="material-icons">close</span>
@@ -204,7 +234,7 @@
         <span class="material-icons info-icon">calendar_today</span>
         <div>
           <span class="info-label">Créé le</span>
-          <span class="info-value">{{ selectedUser?.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          <span class="info-value">{{ selectedUser?.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
         </div>
       </div>
 
@@ -214,7 +244,12 @@
           <span class="material-icons">email</span>
           <div class="input-group">
             <span>E-mail</span>
-            <input class="modal-input" [(ngModel)]="editForm.email" type="email" placeholder="Email">
+            <input
+              class="modal-input"
+              [(ngModel)]="editForm.email"
+              type="email"
+              placeholder="Email"
+            />
           </div>
         </label>
         <label class="input-label">
@@ -234,7 +269,12 @@
           <span class="material-icons">lock</span>
           <div class="input-group">
             <span>Nouveau mot de passe <small>(laisser vide pour ne pas changer)</small></span>
-            <input class="modal-input" [(ngModel)]="editForm.password" type="password" placeholder="Nouveau mot de passe">
+            <input
+              class="modal-input"
+              [(ngModel)]="editForm.password"
+              type="password"
+              placeholder="Nouveau mot de passe"
+            />
           </div>
         </label>
       </ng-container>
@@ -280,10 +320,17 @@
         <button class="btn-modal cancel" (click)="cancelEditing()">Annuler</button>
         <button class="btn-modal save" (click)="saveUser()" [disabled]="saveLoading">
           <span class="material-icons spinning" *ngIf="saveLoading">sync</span>
-          {{ saveLoading ? (isCreating ? 'Création...' : 'Enregistrement...') : (isCreating ? 'Créer le compte' : 'Enregistrer') }}
+          {{
+            saveLoading
+              ? isCreating
+                ? 'Création...'
+                : 'Enregistrement...'
+              : isCreating
+                ? 'Créer le compte'
+                : 'Enregistrer'
+          }}
         </button>
       </ng-container>
     </div>
-
   </div>
 </div>

@@ -3,7 +3,6 @@ import { authGuard } from './core/auth/auth-guard';
 import { LoginComponent } from './core/auth/pages/login/login.component';
 import { RegisterComponent } from './core/auth/pages/register/register.component';
 import { Landing } from './core/layout/landing/landing';
-import { Dashboard } from './features/dashboard/dashboard';
 
 export const routes: Routes = [
   {
@@ -22,19 +21,19 @@ export const routes: Routes = [
     path: 'dashboard',
     canActivate: [authGuard],
     title: 'Nexus Portal - Dashboard',
-    component: Dashboard,
+    loadComponent: () =>
+      import('./features/dashboard/dashboard-loader').then((m) => m.DashboardLoader),
   },
   {
     path: 'tickets',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/tickets/tickets.component').then((m) => m.TicketsComponent),
+    loadComponent: () => import('./features/tickets/tickets').then((m) => m.Tickets),
   },
   {
     path: 'settings',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
+      import('./features/settings/settings.component').then((m) => m.SettingsComponent),
   },
   {
     path: 'edt',
@@ -47,6 +46,25 @@ export const routes: Routes = [
     canActivate: [authGuard],
     title: 'Nexus Portal - Statistiques',
     loadComponent: () => import('./features/statistics/statistics').then((m) => m.Statistics),
+  },
+  {
+    path: 'utilisateurs',
+    canActivate: [authGuard],
+    title: 'Nexus Portal - Utilisateurs',
+    loadComponent: () => import('./features/users/users.component').then((m) => m.UsersComponent),
+  },
+  {
+    path: 'parametres',
+    canActivate: [authGuard],
+    title: 'Nexus Portal - Paramètres',
+    loadComponent: () =>
+      import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+  },
+  {
+    path: 'salles',
+    canActivate: [authGuard],
+    title: 'Nexus Portal - Salles',
+    loadComponent: () => import('./features/rooms/rooms.component').then((m) => m.RoomsComponent),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];

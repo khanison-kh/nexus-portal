@@ -4,8 +4,8 @@
 
 .admin-layout {
   display: flex;
-  height: 100vh;
-  width: 100vw;
+  min-height: 100vh;
+  width: 100%;
   background: url('../../../assets/landing-bg-new.png') no-repeat center center fixed;
   background-size: cover;
   font-family: 'Inter', sans-serif;
@@ -29,9 +29,9 @@
 }
 
 .content-area {
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
+  padding: 1.5rem;
+  max-width: none;
+  margin: 0;
   width: 100%;
   box-sizing: border-box;
 }
@@ -60,14 +60,20 @@
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.1);
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.05),
+    0 10px 15px -3px rgba(0, 0, 0, 0.1);
   padding: 1.5rem;
-  transition: transform 0.3s, box-shadow 0.3s;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
 }
 
 .glass-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
   background: rgba(255, 255, 255, 0.85);
 }
 
@@ -85,10 +91,18 @@
   gap: 1rem;
   animation: fadeSlideUp 0.6s ease-out forwards;
 }
-.stat-card:nth-child(1) { animation-delay: 0.1s; }
-.stat-card:nth-child(2) { animation-delay: 0.2s; }
-.stat-card:nth-child(3) { animation-delay: 0.3s; }
-.stat-card:nth-child(4) { animation-delay: 0.4s; }
+.stat-card:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.stat-card:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.stat-card:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.stat-card:nth-child(4) {
+  animation-delay: 0.4s;
+}
 
 .card-icon {
   width: 50px;
@@ -100,17 +114,36 @@
   color: white;
   flex-shrink: 0;
 }
-.card-icon .material-icons { font-size: 28px; }
+.card-icon .material-icons {
+  font-size: 28px;
+}
 
-.card-icon.blue   { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-.card-icon.purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
-.card-icon.green  { background: linear-gradient(135deg, #10b981, #059669); }
-.card-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.card-icon.blue {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+.card-icon.purple {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+.card-icon.green {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+.card-icon.orange {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
 
 /* Statuts tickets */
-.sub-stats .pending  { color: #d97706; font-weight: 600; }
-.sub-stats .approved { color: #059669; font-weight: 600; }
-.sub-stats .rejected { color: #dc2626; font-weight: 600; }
+.sub-stats .pending {
+  color: #d97706;
+  font-weight: 600;
+}
+.sub-stats .approved {
+  color: #059669;
+  font-weight: 600;
+}
+.sub-stats .rejected {
+  color: #dc2626;
+  font-weight: 600;
+}
 
 .card-info {
   display: flex;
@@ -162,7 +195,7 @@
 
 .card-header {
   padding: 1.5rem;
-  border-bottom: 1px solid rgba(0,0,0,0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 .card-header h3 {
   margin: 0;
@@ -203,13 +236,25 @@
 
 /* Animations */
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeSlideDown {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 768px) {

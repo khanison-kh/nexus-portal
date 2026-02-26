@@ -1,9 +1,7 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SettingsService, AppSetting } from '../../services/settings.service';
-import { Header } from '../../header/header';
-import { SideBar } from '../../side-bar/side-bar';
+import { AppSetting, SettingsService } from '../../services/settings.service';
 
 interface SettingsForm {
   default_password: string;
@@ -15,9 +13,9 @@ interface SettingsForm {
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, Header, SideBar, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './settings.component.html',
-  styleUrls: ['./settings.component.css']
+  styleUrls: ['./settings.component.css'],
 })
 export class SettingsComponent implements OnInit {
   settings: AppSetting[] = [];
@@ -31,7 +29,7 @@ export class SettingsComponent implements OnInit {
     default_password: '',
     schedule_start_hour: '8',
     schedule_end_hour: '20',
-    max_teacher_constraints: '5'
+    max_teacher_constraints: '5',
   };
 
   showPassword = false;
@@ -40,21 +38,26 @@ export class SettingsComponent implements OnInit {
 
   constructor(private settingsService: SettingsService) {}
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    this.load();
+  }
 
   load() {
     this.isLoading = true;
     this.settingsService.getAll().subscribe({
       next: (data) => {
         this.settings = data;
-        data.forEach(s => {
+        data.forEach((s) => {
           if (s.key in this.form) {
             (this.form as any)[s.key] = s.value;
           }
         });
         this.isLoading = false;
       },
-      error: () => { this.hasError = true; this.isLoading = false; }
+      error: () => {
+        this.hasError = true;
+        this.isLoading = false;
+      },
     });
   }
 
@@ -65,7 +68,7 @@ export class SettingsComponent implements OnInit {
 
     // Validations côté client
     const start = parseInt(this.form.schedule_start_hour);
-    const end   = parseInt(this.form.schedule_end_hour);
+    const end = parseInt(this.form.schedule_end_hour);
     if (start >= end) {
       this.errorMessage = "L'heure de début doit être inférieure à l'heure de fin.";
       this.saveLoading = false;
@@ -84,27 +87,27 @@ export class SettingsComponent implements OnInit {
     }
 
     const updates: Record<string, string> = {
-      default_password:       this.form.default_password,
-      schedule_start_hour:    this.form.schedule_start_hour,
-      schedule_end_hour:      this.form.schedule_end_hour,
-      max_teacher_constraints: this.form.max_teacher_constraints
+      default_password: this.form.default_password,
+      schedule_start_hour: this.form.schedule_start_hour,
+      schedule_end_hour: this.form.schedule_end_hour,
+      max_teacher_constraints: this.form.max_teacher_constraints,
     };
 
     this.settingsService.updateBulk(updates).subscribe({
       next: () => {
         this.saveLoading = false;
         this.successMessage = 'Paramètres enregistrés avec succès.';
-        setTimeout(() => this.successMessage = null, 4000);
+        setTimeout(() => (this.successMessage = null), 4000);
       },
       error: (err) => {
         this.saveLoading = false;
         this.errorMessage = err.error ?? 'Erreur lors de la sauvegarde.';
-      }
+      },
     });
   }
 
   getDescription(key: string): string {
-    return this.settings.find(s => s.key === key)?.description ?? '';
+    return this.settings.find((s) => s.key === key)?.description ?? '';
   }
 
   formatHour(h: number): string {

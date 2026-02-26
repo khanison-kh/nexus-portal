@@ -42,10 +42,10 @@ export class Sidebar implements OnInit {
   private allMenuItems: MenuItem[] = [
     { label: 'Accueil', link: '/dashboard', icon: House, roles: ROLES.ALL_AUTHENTICATED },
     { label: 'Emploi du temps', link: '/edt', icon: Calendar, roles: ROLES.ALL_AUTHENTICATED },
-    { label: 'Utilisateurs', link: '/users', icon: User, roles: [ROLES.ADMIN] },
-    { label: 'Salles', link: '/rooms', icon: MapPin, roles: [ROLES.ADMIN] },
+    { label: 'Utilisateurs', link: '/utilisateurs', icon: User, roles: [ROLES.ADMIN] },
+    { label: 'Salles', link: '/salles', icon: MapPin, roles: [ROLES.ADMIN] },
     { label: 'Notifications', link: '/dashboard', icon: Bell, roles: ROLES.ALL_AUTHENTICATED },
-    { label: 'Paramètres', link: '/settings', icon: Settings, roles: [ROLES.ADMIN] },
+    { label: 'Paramètres', link: '/parametres', icon: Settings, roles: [ROLES.ADMIN] },
     { label: 'Statistiques', link: '/statistiques', icon: ChartColumn, roles: [ROLES.ADMIN] },
   ];
 

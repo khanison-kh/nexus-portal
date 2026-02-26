@@ -1,16 +1,14 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { UserService, UserDto, ImportReport } from '../../services/user.service';
-import { Header } from '../../header/header';
-import { SideBar } from '../../side-bar/side-bar';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ImportReport, UserDto, UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, Header, SideBar, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './users.component.html',
-  styleUrls: ['./users.component.css']
+  styleUrls: ['./users.component.css'],
 })
 export class UsersComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
@@ -63,17 +61,17 @@ export class UsersComponent implements OnInit {
         console.error('Error loading users', err);
         this.isLoading = false;
         this.hasError = true;
-      }
+      },
     });
   }
 
   calculateStats() {
     this.totalUsers = this.users.length;
-    this.totalStudents = this.users.filter(u => u.role === 'STUDENT').length;
-    this.totalTeachers = this.users.filter(u => u.role === 'TEACHER').length;
-    this.totalAdmins = this.users.filter(u => u.role === 'ADMINISTRATOR').length;
+    this.totalStudents = this.users.filter((u) => u.role === 'STUDENT').length;
+    this.totalTeachers = this.users.filter((u) => u.role === 'TEACHER').length;
+    this.totalAdmins = this.users.filter((u) => u.role === 'ADMINISTRATOR').length;
     this.totalOthers = this.users.filter(
-      u => !['STUDENT', 'TEACHER', 'ADMINISTRATOR'].includes(u.role)
+      (u) => !['STUDENT', 'TEACHER', 'ADMINISTRATOR'].includes(u.role),
     ).length;
   }
 
@@ -90,15 +88,16 @@ export class UsersComponent implements OnInit {
     let result = this.users;
 
     if (this.activeRoleFilter) {
-      result = result.filter(u => u.role === this.activeRoleFilter);
+      result = result.filter((u) => u.role === this.activeRoleFilter);
     }
 
     if (this.searchTerm.trim()) {
       const term = this.searchTerm.toLowerCase().trim();
-      result = result.filter(u =>
-        (u.firstName ?? '').toLowerCase().includes(term) ||
-        (u.lastName ?? '').toLowerCase().includes(term) ||
-        u.email.toLowerCase().includes(term)
+      result = result.filter(
+        (u) =>
+          (u.firstName ?? '').toLowerCase().includes(term) ||
+          (u.lastName ?? '').toLowerCase().includes(term) ||
+          u.email.toLowerCase().includes(term),
       );
     }
 
@@ -107,23 +106,35 @@ export class UsersComponent implements OnInit {
 
   getRoleLabel(role: string): string {
     switch (role) {
-      case 'STUDENT': return 'Étudiant';
-      case 'TEACHER': return 'Enseignant';
-      case 'ADMINISTRATOR': return 'Administrateur';
-      case 'SECRETARY': return 'Secrétaire';
-      case 'EDT_SUPERVISOR': return 'Responsable EDT';
-      default: return role;
+      case 'STUDENT':
+        return 'Étudiant';
+      case 'TEACHER':
+        return 'Enseignant';
+      case 'ADMINISTRATOR':
+        return 'Administrateur';
+      case 'SECRETARY':
+        return 'Secrétaire';
+      case 'EDT_SUPERVISOR':
+        return 'Responsable EDT';
+      default:
+        return role;
     }
   }
 
   getRoleIcon(role: string): string {
     switch (role) {
-      case 'STUDENT': return 'face';
-      case 'TEACHER': return 'cast_for_education';
-      case 'ADMINISTRATOR': return 'admin_panel_settings';
-      case 'SECRETARY': return 'assignment_ind';
-      case 'EDT_SUPERVISOR': return 'manage_accounts';
-      default: return 'person';
+      case 'STUDENT':
+        return 'face';
+      case 'TEACHER':
+        return 'cast_for_education';
+      case 'ADMINISTRATOR':
+        return 'admin_panel_settings';
+      case 'SECRETARY':
+        return 'assignment_ind';
+      case 'EDT_SUPERVISOR':
+        return 'manage_accounts';
+      default:
+        return 'person';
     }
   }
 
@@ -150,9 +161,9 @@ export class UsersComponent implements OnInit {
         this.loadUsers();
       },
       error: (err) => {
-        this.importError = 'Erreur lors de l\'import : ' + (err.message ?? 'inconnue');
+        this.importError = "Erreur lors de l'import : " + (err.message ?? 'inconnue');
         this.importLoading = false;
-      }
+      },
     });
   }
 
@@ -174,7 +185,7 @@ export class UsersComponent implements OnInit {
         a.click();
         URL.revokeObjectURL(url);
       },
-      error: (err) => console.error('Export error', err)
+      error: (err) => console.error('Export error', err),
     });
   }
 
@@ -198,7 +209,7 @@ export class UsersComponent implements OnInit {
       lastName: user.lastName,
       email: user.email,
       role: user.role,
-      password: ''
+      password: '',
     };
     this.isCreating = false;
     this.isEditing = false;
@@ -234,36 +245,47 @@ export class UsersComponent implements OnInit {
     this.modalError = null;
 
     if (this.isCreating) {
-      this.userService.createUser({
-        firstName: this.editForm.firstName,
-        lastName:  this.editForm.lastName,
-        email:     this.editForm.email,
-        role:      this.editForm.role,
-        password:  this.editForm.password || 'changeme'
-      }).subscribe({
-        next: () => { this.saveLoading = false; this.closeModal(); this.loadUsers(); },
-        error: (err) => { this.saveLoading = false; this.modalError = err.error ?? 'Erreur lors de la création.'; }
-      });
+      this.userService
+        .createUser({
+          firstName: this.editForm.firstName,
+          lastName: this.editForm.lastName,
+          email: this.editForm.email,
+          role: this.editForm.role,
+          password: this.editForm.password || 'changeme',
+        })
+        .subscribe({
+          next: () => {
+            this.saveLoading = false;
+            this.closeModal();
+            this.loadUsers();
+          },
+          error: (err) => {
+            this.saveLoading = false;
+            this.modalError = err.error ?? 'Erreur lors de la création.';
+          },
+        });
     } else {
       if (!this.selectedUser) return;
-      this.userService.updateUser(this.selectedUser.id, {
-        firstName: this.editForm.firstName,
-        lastName:  this.editForm.lastName,
-        email:     this.editForm.email,
-        role:      this.editForm.role,
-        password:  this.editForm.password || undefined
-      }).subscribe({
-        next: () => {
-          this.saveLoading = false;
-          this.isEditing = false;
-          this.loadUsers();
-          this.selectedUser = { ...this.selectedUser!, ...this.editForm };
-        },
-        error: (err) => {
-          this.saveLoading = false;
-          this.modalError = err.error ?? 'Erreur lors de la modification.';
-        }
-      });
+      this.userService
+        .updateUser(this.selectedUser.id, {
+          firstName: this.editForm.firstName,
+          lastName: this.editForm.lastName,
+          email: this.editForm.email,
+          role: this.editForm.role,
+          password: this.editForm.password || undefined,
+        })
+        .subscribe({
+          next: () => {
+            this.saveLoading = false;
+            this.isEditing = false;
+            this.loadUsers();
+            this.selectedUser = { ...this.selectedUser!, ...this.editForm };
+          },
+          error: (err) => {
+            this.saveLoading = false;
+            this.modalError = err.error ?? 'Erreur lors de la modification.';
+          },
+        });
     }
   }
 
@@ -283,8 +305,7 @@ export class UsersComponent implements OnInit {
       error: () => {
         this.deleteLoading = false;
         this.modalError = 'Erreur lors de la suppression.';
-      }
+      },
     });
   }
 }
-

@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -20,15 +19,11 @@ export class App {
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: any) => {
         const url = event.urlAfterRedirects || event.url;
+        // Only hide header/sidebar on public auth/landing routes
         this.showHeaderAndSidebar = !(
           url === '/' ||
           url.includes('/login') ||
-          url.includes('/register') ||
-          url.includes('/dashboard') ||
-          url.includes('/users') ||
-          url.includes('/rooms') ||
-          url.includes('/tickets') ||
-          url.includes('/settings')
+          url.includes('/register')
         );
       });
   }

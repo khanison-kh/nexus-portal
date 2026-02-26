@@ -1,9 +1,5 @@
 <div class="admin-layout">
-  <app-side-bar class="sidebar-wrapper"></app-side-bar>
-
   <div class="main-wrapper">
-    <app-header></app-header>
-
     <div class="content-area">
       <div class="welcome-header">
         <h1>Tableau de Bord Admin</h1>
@@ -12,7 +8,6 @@
 
       <!-- Stats Grid -->
       <div class="stats-grid">
-
         <!-- Card 1: Utilisateurs -->
         <div class="glass-card stat-card">
           <div class="card-icon blue">
@@ -39,8 +34,7 @@
             <span class="value">{{ stats?.totalRooms || 0 }}</span>
             <div class="sub-stats">
               <span title="Taux d'occupation S/M/A">
-                {{ stats?.utilizationRateWeek || 0 }}% /
-                {{ stats?.utilizationRateMonth || 0 }}% /
+                {{ stats?.utilizationRateWeek || 0 }}% / {{ stats?.utilizationRateMonth || 0 }}% /
                 {{ stats?.utilizationRateYear || 0 }}%
               </span>
             </div>
@@ -78,8 +72,8 @@
             </div>
           </div>
         </div>
-
-      </div><!-- /stats-grid -->
+      </div>
+      <!-- /stats-grid -->
 
       <!-- Graph Evolution Inscriptions -->
       <div class="glass-card graph-card">
@@ -87,15 +81,16 @@
           <h3>Évolution des Inscriptions ({{ currentYear }})</h3>
         </div>
         <div class="chart-container">
-          <canvas baseChart
+          <canvas
+            baseChart
             [data]="lineChartData"
             [options]="lineChartOptions"
             [type]="'line'"
-            [legend]="lineChartLegend">
+            [legend]="lineChartLegend"
+          >
           </canvas>
         </div>
       </div>
-
     </div>
   </div>
 </div>

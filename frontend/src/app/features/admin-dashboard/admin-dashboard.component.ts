@@ -1,22 +1,20 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DashboardService, DashboardStats } from '../../services/dashboard.service';
-import { Header } from '../../header/header';
-import { SideBar } from '../../side-bar/side-bar';
+import { Component, OnInit } from '@angular/core';
+import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
-import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
+import { DashboardService, DashboardStats } from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, Header, SideBar, BaseChartDirective],
+  imports: [CommonModule, BaseChartDirective],
   templateUrl: './admin-dashboard.component.html',
-  styleUrls: ['./admin-dashboard.component.css']
+  styleUrls: ['./admin-dashboard.component.css'],
 })
 export class AdminDashboardComponent implements OnInit {
   stats: DashboardStats | null = null;
   currentYear = new Date().getFullYear();
-  
+
   // Chart Configuration
   public lineChartData: ChartConfiguration<'line'>['data'] = {
     labels: [],
@@ -27,20 +25,20 @@ export class AdminDashboardComponent implements OnInit {
         fill: true,
         tension: 0.5,
         borderColor: '#3b82f6',
-        backgroundColor: 'rgba(59, 130, 246, 0.2)'
-      }
-    ]
+        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+      },
+    ],
   };
   public lineChartOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { display: false }
+      legend: { display: false },
     },
     scales: {
       x: { grid: { display: false } },
-      y: { grid: { color: 'rgba(0,0,0,0.05)' }, beginAtZero: true }
-    }
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, beginAtZero: true },
+    },
   };
   public lineChartLegend = false;
 
@@ -55,7 +53,7 @@ export class AdminDashboardComponent implements OnInit {
       error: (err) => {
         console.error('Failed to load dashboard stats', err);
         // On garde stats à null → le template affiche 0 pour toutes les valeurs
-      }
+      },
     });
   }
 
@@ -63,16 +61,16 @@ export class AdminDashboardComponent implements OnInit {
     if (!evolution) return;
 
     const sortedKeys = Object.keys(evolution).sort();
-    
+
     // Take last 6 months
     const keysToUse = sortedKeys.slice(-6);
-    
-    const labels = keysToUse.map(k => {
-        const d = new Date(k);
-        return d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+
+    const labels = keysToUse.map((k) => {
+      const d = new Date(k);
+      return d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
     });
-    
-    const data = keysToUse.map(k => evolution[k]);
+
+    const data = keysToUse.map((k) => evolution[k]);
 
     this.lineChartData = {
       labels: labels,
@@ -87,9 +85,9 @@ export class AdminDashboardComponent implements OnInit {
           pointBackgroundColor: '#ffffff',
           pointBorderColor: '#3b82f6',
           pointHoverBackgroundColor: '#3b82f6',
-          pointHoverBorderColor: '#ffffff'
-        }
-      ]
+          pointHoverBorderColor: '#ffffff',
+        },
+      ],
     };
   }
 }

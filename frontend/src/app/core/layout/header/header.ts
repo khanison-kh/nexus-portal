@@ -18,11 +18,11 @@ export class Header implements OnInit {
   private routeTitleMap: { [key: string]: string } = {
     '/dashboard': 'Accueil',
     '/edt': 'Emploi du temps',
-    '/users': 'Utilisateurs',
-    '/rooms': 'Salles',
-    '/gestionTicket': 'Gestion des tickets',
+    '/utilisateurs': 'Utilisateurs',
+    '/salles': 'Salles',
+    '/tickets': 'Gestion des tickets',
     '/notifications': 'Notifications',
-    '/statistics': 'Statistiques',
+    '/statistiques': 'Statistiques',
   };
 
   constructor(

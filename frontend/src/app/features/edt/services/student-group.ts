@@ -20,7 +20,7 @@ export interface StudentGroupDto {
 })
 export class StudentGroupService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/test/student-groups';
+  private readonly apiUrl = 'http://localhost:8080/api/student-groups';
 
   /**
    * Retrieves all student groups from the backend.
