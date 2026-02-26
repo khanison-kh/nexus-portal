@@ -66,5 +66,9 @@ export const routes: Routes = [
     title: 'Nexus Portal - Salles',
     loadComponent: () => import('./features/rooms/rooms.component').then((m) => m.RoomsComponent),
   },
+  {
+    path: 'notifications',
+    redirectTo: 'dashboard', // Placeholder, as notifications page is not implemented
+  },
   { path: '**', redirectTo: '/dashboard' },
 ];
