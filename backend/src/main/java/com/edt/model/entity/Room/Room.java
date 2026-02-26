@@ -25,6 +25,8 @@ public class Room {
 
     private String name;
 
+    private Integer capacity;
+
     @jakarta.persistence.Column(name = "ade_resource_id")
     private Integer adeResourceId;
 

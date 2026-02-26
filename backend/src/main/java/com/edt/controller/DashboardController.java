@@ -1,17 +1,19 @@
 package com.edt.controller;
 
-import com.edt.dto.DashboardStatsResponse;
-import com.edt.repository.StudentRepository;
-import com.edt.repository.TeacherRepository;
-import com.edt.repository.TicketRepository;
-import com.edt.repository.UserRepository;
-import com.edt.repository.LocationRepository;
-import com.edt.repository.TimetableEventRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.edt.dto.DashboardStatsResponse;
+import com.edt.repository.RoomRepository;
+import com.edt.repository.StudentRepository;
+import com.edt.repository.TeacherRepository;
+import com.edt.repository.TicketRepository;
+import com.edt.repository.TimetableEventRepository;
+import com.edt.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/dashboard")
@@ -22,7 +24,7 @@ public class DashboardController {
     private final StudentRepository studentRepository;
     private final TeacherRepository teacherRepository;
     private final TicketRepository ticketRepository;
-    private final LocationRepository locationRepository;
+    private final RoomRepository roomRepository;
     private final TimetableEventRepository timetableEventRepository;
 
     @GetMapping("/stats")
@@ -31,7 +33,7 @@ public class DashboardController {
         long students = studentRepository.count();
         long teachers = teacherRepository.count();
         long totalTickets = ticketRepository.count();
-        
+
         java.util.List<com.edt.model.entity.Ticket> allTickets = ticketRepository.findAll();
         long modificationTickets = allTickets.stream()
             .filter(t -> t.getType() == com.edt.model.entity.Ticket.TicketType.MODIFICATION)
@@ -49,12 +51,12 @@ public class DashboardController {
             .filter(t -> t.getStatus() == com.edt.model.entity.Ticket.TicketStatus.REJECTED)
             .count();
 
-        long totalRooms = locationRepository.count();
+        long totalRooms = roomRepository.count();
         long totalCourses = timetableEventRepository.count();
 
 
         java.util.List<com.edt.model.entity.timetable.TimetableEvent> events = timetableEventRepository.findAll();
-        
+
         double utilizationRateWeek = calculateUtilization(events, 7, totalRooms);
         double utilizationRateMonth = calculateUtilization(events, 30, totalRooms);
         double utilizationRateYear = calculateUtilization(events, 365, totalRooms);
@@ -68,7 +70,7 @@ public class DashboardController {
                 return java.time.LocalDate.now().withDayOfMonth(1).toString(); // Default if null
             })
             .collect(java.util.stream.Collectors.groupingBy(
-                date -> date, 
+                date -> date,
                 java.util.stream.Collectors.counting()
             ));
 
@@ -95,7 +97,7 @@ public class DashboardController {
 
     private double calculateUtilization(java.util.List<com.edt.model.entity.timetable.TimetableEvent> events, int days, long totalRooms) {
         if (totalRooms == 0) return 0.0;
-        
+
         java.time.Instant now = java.time.Instant.now();
         java.time.Instant start = now.minus(java.time.Duration.ofDays(days));
 
@@ -103,7 +105,7 @@ public class DashboardController {
             .filter(e -> e.getStartAt().isAfter(start) && e.getStartAt().isBefore(now))
             .mapToLong(e -> java.time.Duration.between(e.getStartAt(), e.getEndAt()).getSeconds())
             .sum();
-        
+
         long capacitySeconds = totalRooms * 10 * 3600 * days;
         if (capacitySeconds == 0) return 0.0;
 
