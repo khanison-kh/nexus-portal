@@ -8,7 +8,7 @@ import { EdtEvent } from '../models/edt-event';
 })
 export class EdtService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/test/timetable';
+  private readonly apiUrl = 'http://localhost:8080/api/timetable';
 
   getTimetableForGroupWeek(groupCode: string, weekStart: string): Observable<EdtEvent[]> {
     const params = new HttpParams().set('groupCode', groupCode).set('weekStart', weekStart);

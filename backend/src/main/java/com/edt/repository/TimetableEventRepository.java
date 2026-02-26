@@ -19,4 +19,6 @@ public interface TimetableEventRepository extends JpaRepository<TimetableEvent, 
         Instant startAt,
         Instant endAt
     );
+
+    List<TimetableEvent> findByStartAtBetween(Instant startAt, Instant endAt);
 }

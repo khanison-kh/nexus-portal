@@ -1,5 +1,11 @@
 <div class="timetable-container">
   <div class="timetable-header">
+    <edt-week-selector
+      [currentWeekStart]="currentWeekStart()"
+      [minDate]="minDate"
+      [maxDate]="maxDate"
+      (weekStartChange)="onWeekStartChange($event)"
+    ></edt-week-selector>
     <edt-group-selector
       [studentGroupCodes]="studentGroupCodes()"
       [isLoading]="isLoading()"
@@ -8,12 +14,6 @@
       (selectedGroupsChange)="onSelectedGroupsChange($event)"
       (clearGroups)="onClearGroups()"
     ></edt-group-selector>
-    <edt-week-selector
-      [currentWeekStart]="currentWeekStart()"
-      [minDate]="minDate"
-      [maxDate]="maxDate"
-      (weekStartChange)="onWeekStartChange($event)"
-    ></edt-week-selector>
   </div>
 
   <div class="timetable">
@@ -56,7 +56,7 @@
           <strong>Heure :</strong> {{ event.startAt | date: 'HH:mm' }} -
           {{ event.endAt | date: 'HH:mm' }}
         </p>
-        <p><strong>Lieu :</strong> {{ event.locations.join(', ') || 'Non spécifié' }}</p>
+        <p><strong>Lieu :</strong> {{ event.rooms.join(', ') || 'Non spécifié' }}</p>
         <p><strong>Enseignants :</strong> {{ event.teachers.join(', ') || 'Non spécifié' }}</p>
         <p><strong>Groupes :</strong> {{ event.studentGroups.join(', ') || 'Non spécifié' }}</p>
       </div>

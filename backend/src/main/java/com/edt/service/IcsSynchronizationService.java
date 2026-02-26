@@ -1,7 +1,6 @@
 package com.edt.service;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -13,16 +12,18 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.edt.model.entity.Room.Room;
+import com.edt.model.entity.Room.RoomType;
 import com.edt.model.entity.academics.StudentGroup;
 import com.edt.model.entity.academics.Teacher;
-import com.edt.model.entity.location.Location;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
-import com.edt.repository.LocationRepository;
+import com.edt.repository.RoomRepository;
 import com.edt.repository.StudentGroupRepository;
 import com.edt.repository.TeacherRepository;
 import com.edt.repository.TimetableEventRepository;
 import com.edt.service.IcsParserService.ParsedEvent;
+import com.edt.utils.RoomTypeResolver;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +35,7 @@ public class IcsSynchronizationService {
 
     private final IcsParserService icsParserService;
     private final TimetableEventRepository timetableEventRepository;
-    private final LocationRepository locationRepository;
+    private final RoomRepository roomRepository;
     private final TeacherRepository teacherRepository;
     private final StudentGroupRepository studentGroupRepository;
 
@@ -93,19 +94,28 @@ public class IcsSynchronizationService {
         event.setStartAt(parsed.startAt());
         event.setEndAt(parsed.endAt());
 
-        // Resolve Locations — lookup only, no auto-creation
-        Set<Location> locations = new HashSet<>();
-        if (parsed.locations() != null) {
-            for (String locName : parsed.locations()) {
-                if (locName == null || locName.isBlank()) continue;
-                locationRepository.findByName(locName.trim())
-                        .ifPresentOrElse(
-                            locations::add,
-                            () -> log.debug("Location not found in DB, skipping: '{}'", locName.trim())
-                        );
+        // Resolve Rooms
+        Set<Room> rooms = new HashSet<>();
+        if (parsed.rooms() != null) {
+            for (String roomName : parsed.rooms()) {
+                if (roomName == null || roomName.isBlank()) continue;
+                Room room = roomRepository.findByName(roomName)
+                        .orElseGet(() -> {
+                            Room newRoom = new Room();
+                            newRoom.setName(roomName);
+                            newRoom.setType(RoomTypeResolver.resolveRoomType(roomName));
+                            return roomRepository.save(newRoom);
+                        });
+
+                RoomType resolvedType = RoomTypeResolver.resolveRoomType(roomName);
+                if (room.getType() != resolvedType) {
+                    room.setType(resolvedType);
+                    room = roomRepository.save(room);
+                }
+                rooms.add(room);
             }
         }
-        event.setLocations(locations);
+        event.setRooms(rooms);
 
         // Resolve Teachers — lookup by full name (lastName stores "NOM PRENOM"), no auto-creation
         Set<Teacher> teachers = new HashSet<>();
@@ -151,8 +161,8 @@ public class IcsSynchronizationService {
         // 1. Discover Student Groups
         discoverStudentGroups();
 
-        // 2. Discover Locations
-        discoverLocations();
+        // 2. Discover Rooms
+        discoverRooms();
 
         log.info("ADE Resource Discovery Completed.");
     }
@@ -212,7 +222,7 @@ public class IcsSynchronizationService {
         }
     }
 
-    private void discoverLocations() {
+    private void discoverRooms() {
         List<String> ids = extractIdsFromUrl(roomsIcsUrl);
         log.info("Found {} potential Room IDs. Analyzing...", ids.size());
 
@@ -223,34 +233,46 @@ public class IcsSynchronizationService {
 
                 List<ParsedEvent> events = icsParserService.parseFromUrl(url);
 
-                Map<String, Integer> locFrequency = new HashMap<>();
+                Map<String, Integer> roomFrequency = new HashMap<>();
                 for (ParsedEvent event : events) {
-                    if (event.locations() != null) {
-                        for (String l : event.locations()) {
-                            if (l != null && !l.isBlank()) {
-                                locFrequency.merge(l, 1, Integer::sum);
+                    if (event.rooms() != null) {
+                        for (String room : event.rooms()) {
+                            if (room != null && !room.isBlank()) {
+                                roomFrequency.merge(room, 1, Integer::sum);
                             }
                         }
                     }
                 }
 
-                locFrequency.entrySet().stream()
+                roomFrequency.entrySet().stream()
                     .max(Map.Entry.comparingByValue())
                     .ifPresent(entry -> {
                         String locName = entry.getKey();
-                        Location location = locationRepository.findByName(locName)
+                        Room room = roomRepository.findByName(locName)
                                 .orElseGet(() -> {
-                                    Location newLoc = new Location();
-                                    newLoc.setName(locName);
-                                    newLoc.setCapacity(0);
-                                    return locationRepository.save(newLoc);
+                                    Room newRoom = new Room();
+                                    newRoom.setName(locName);
+                                    newRoom.setType(RoomTypeResolver.resolveRoomType(locName));
+                                    return roomRepository.save(newRoom);
                                 });
 
-                        if (location.getAdeResourceId() == null || !location.getAdeResourceId().equals(id)) {
-                             location.setAdeResourceId(id);
-                             locationRepository.save(location);
-                             log.info("Mapped ID {} to Location {}", id, locName);
+                        RoomType resolvedType = RoomTypeResolver.resolveRoomType(locName);
+                        if (room.getType() != resolvedType) {
+                            room.setType(resolvedType);
                         }
+
+                        if (room.getAdeResourceId() == null || !room.getAdeResourceId().equals(id)) {
+                             room.setAdeResourceId(id);
+                        }
+
+                        if (room.getType() == resolvedType
+                            && room.getAdeResourceId() != null
+                            && room.getAdeResourceId().equals(id)) {
+                            return;
+                        }
+
+                        roomRepository.save(room);
+                        log.info("Mapped ID {} to Room {} with type {}", id, locName, resolvedType);
                     });
 
                 Thread.sleep(200);
@@ -280,12 +302,12 @@ public class IcsSynchronizationService {
                     .collect(java.util.stream.Collectors.toList());
             java.nio.file.Files.write(exportDir.resolve("groups_ids.txt"), groupsLines, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING);
 
-            // 2. Export Locations
-            List<String> locLines = locationRepository.findAll().stream()
-                    .filter(l -> l.getAdeResourceId() != null)
-                    .map(l -> l.getName() + " : " + l.getAdeResourceId())
+            // 2. Export Rooms
+            List<String> roomLines = roomRepository.findAll().stream()
+                    .filter(r -> r.getAdeResourceId() != null)
+                    .map(r -> r.getName() + " : " + r.getAdeResourceId())
                     .collect(java.util.stream.Collectors.toList());
-            java.nio.file.Files.write(exportDir.resolve("locations_ids.txt"), locLines, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING);
+            java.nio.file.Files.write(exportDir.resolve("rooms_ids.txt"), roomLines, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING);
 
             // 3. Export Teachers (Existing)
             List<String> teacherLines = teacherRepository.findAll().stream()

@@ -4,19 +4,19 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.academics.StudentGroup;
 import com.edt.model.entity.academics.Teacher;
-import com.edt.model.entity.location.Location;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -60,14 +60,14 @@ public class TimetableEvent {
     )
     private Set<StudentGroup> studentGroups = new HashSet<>();
 
-    /** Maps to LOCATION field in ICS VEVENT - multiple rooms possible */
+    /** Maps to LOCATION field in ICS VEVENT - rooms where the event occurs */
     @ManyToMany
     @JoinTable(
         name = "edt_event_locations",
         joinColumns = @JoinColumn(name = "event_id"),
         inverseJoinColumns = @JoinColumn(name = "location_id")
     )
-    private Set<Location> locations = new HashSet<>();
+    private Set<Room> rooms = new HashSet<>();
 
     /** Maps to DTSTART field in ICS VEVENT */
     @Column(nullable = false)

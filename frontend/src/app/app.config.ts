@@ -1,5 +1,5 @@
 import { registerLocaleData } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localeFr from '@angular/common/locales/fr';
 import {
   ApplicationConfig,
@@ -14,13 +14,14 @@ registerLocaleData(localeFr);
 import { routes } from './app.routes';
 
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { authInterceptorInterceptor } from './core/interceptor/auth-interceptor-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptorInterceptor])),
     provideCharts(withDefaultRegisterables()),
     { provide: LOCALE_ID, useValue: 'fr-FR' },
   ],

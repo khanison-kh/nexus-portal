@@ -1,38 +1,28 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth-guard';
+import { LoginComponent } from './core/auth/pages/login/login.component';
+import { RegisterComponent } from './core/auth/pages/register/register.component';
+import { Landing } from './core/layout/landing/landing';
+import { Dashboard } from './features/dashboard/dashboard';
 
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./core/layout/landing/landing').then((m) => m.Landing),
+    component: Landing,
   },
   {
     path: 'login',
-    loadComponent: () =>
-      import('./core/auth/pages/login/login.component').then((m) => m.LoginComponent),
+    component: LoginComponent,
   },
   {
     path: 'register',
-    loadComponent: () =>
-      import('./core/auth/pages/register/register.component').then((m) => m.RegisterComponent),
+    component: RegisterComponent,
   },
   {
     path: 'dashboard',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/admin-dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent),
-  },
-  {
-    path: 'users',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/users/users.component').then((m) => m.UsersComponent),
-  },
-  {
-    path: 'rooms',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/rooms/rooms.component').then((m) => m.RoomsComponent),
+    title: 'Nexus Portal - Dashboard',
+    component: Dashboard,
   },
   {
     path: 'tickets',
@@ -49,7 +39,14 @@ export const routes: Routes = [
   {
     path: 'edt',
     canActivate: [authGuard],
+    title: 'Nexus Portal - EDT',
     loadComponent: () => import('./features/edt/edt').then((m) => m.Edt),
+  },
+  {
+    path: 'statistiques',
+    canActivate: [authGuard],
+    title: 'Nexus Portal - Statistiques',
+    loadComponent: () => import('./features/statistics/statistics').then((m) => m.Statistics),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];

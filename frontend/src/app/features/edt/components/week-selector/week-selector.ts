@@ -17,12 +17,24 @@ export class WeekSelector {
   weekStartChange = output<Date>();
 
   weekLabel = computed(() => {
-    const formatter = new Intl.DateTimeFormat('fr-FR', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    return `Semaine du ${formatter.format(this.currentWeekStart())}`;
+    const start = this.currentWeekStart();
+    const end = new Date(start);
+    end.setDate(end.getDate() + 5);
+
+    const startDay = start.getDate();
+    const endDay = end.getDate();
+
+    const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+    const formatMonth = (date: Date) => {
+      let m = monthFormatter.format(date);
+      return m.charAt(0).toUpperCase() + m.slice(1);
+    };
+
+    if (start.getMonth() === end.getMonth()) {
+      return `${startDay} au ${endDay} ${formatMonth(end)}`;
+    } else {
+      return `${startDay} ${formatMonth(start)} au ${endDay} ${formatMonth(end)}`;
+    }
   });
 
   changeWeek(offset: number): void {

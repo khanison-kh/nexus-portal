@@ -8,8 +8,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.edt.dto.TimetableEventDto;
+import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.academics.Teacher;
-import com.edt.model.entity.location.Location;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
 import com.edt.repository.TimetableEventRepository;
@@ -33,8 +33,8 @@ public class TimetableEventService {
     }
 
     private TimetableEventDto toDto(TimetableEvent event) {
-        List<String> locations = event.getLocations().stream()
-            .map(Location::getName)
+        List<String> rooms = event.getRooms().stream()
+            .map(Room::getName)
             .sorted()
             .toList();
 
@@ -54,7 +54,7 @@ public class TimetableEventService {
             event.getSummary(),
             event.getStartAt(),
             event.getEndAt(),
-            locations,
+            rooms,
             teachers,
             studentGroups
         );
