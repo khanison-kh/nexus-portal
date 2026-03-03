@@ -1,7 +1,7 @@
 package com.edt.service;
 
 import com.edt.model.entity.Ticket;
-import com.edt.model.entity.Notification;
+import com.edt.model.entity.Notification; 
 import com.edt.model.entity.identity.User;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.repository.NotificationRepository;
@@ -39,7 +39,6 @@ public class NotificationService {
     }
 
     public void notifyTicketCreation(Ticket ticket, User responsableEDT) {
-        // CORRECTION : On utilise .getSummary() de TimetableEvent
         String courseName = (ticket.getCourseFrom() != null) 
                              ? ticket.getCourseFrom().getSummary() : "Cours inconnu";
                              
@@ -48,7 +47,7 @@ public class NotificationService {
         Notification notif = Notification.builder()
                 .recipient(responsableEDT)
                 .author(ticket.getAuthor())
-                .course(ticket.getCourseFrom())
+                .event(ticket.getCourseFrom())
                 .ticket(ticket)
                 .actionType(Notification.ActionType.TICKET_CREATED)
                 .content(summary)
@@ -64,7 +63,7 @@ public class NotificationService {
         
         Notification notif = Notification.builder()
                 .recipient(ticket.getAuthor())
-                .course(ticket.getCourseFrom())
+                .event(ticket.getCourseFrom())
                 .ticket(ticket)
                 .actionType(ticket.getStatus() == Ticket.TicketStatus.APPROVED ? 
                              Notification.ActionType.TICKET_APPROVED : 
@@ -85,9 +84,16 @@ public class NotificationService {
         });
     }
 
+    /**
+     * CORRECTION : On envoie les Enums en paramètres pour éviter l'erreur de SemanticException
+     */
     @Transactional
     public void markAllUserNotificationsAsRead(User user) {
-        notificationRepository.markAllAsReadForUser(user);
+        notificationRepository.markAllAsReadForUser(
+            user, 
+            Notification.NotificationStatus.READ, 
+            Notification.NotificationStatus.UNREAD
+        );
     }
 
     public void deleteNotification(Long id) {
@@ -104,7 +110,6 @@ public class NotificationService {
             Context context = new Context();
             context.setVariable("userName", ticket.getAuthor().getEmail());
             
-            // ADAPTATION : summary et gestion des salles multiples
             TimetableEvent event = ticket.getCourseFrom();
             String courseTitle = (event != null) ? event.getSummary() : "N/A";
             String roomsLabel = (event != null && !event.getRooms().isEmpty()) 

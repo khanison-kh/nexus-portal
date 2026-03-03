@@ -40,8 +40,8 @@ public class Notification {
     private User recipient;
 
     @ManyToOne
-    @JoinColumn(name = "course_id")
-    private TimetableEvent course;
+    @JoinColumn(name = "event_id") // Change le nom pour être plus clair
+    private TimetableEvent event; // On pointe vers la classe globale
 
     // AJOUT : Lien optionnel vers le ticket qui a généré la notification
     @ManyToOne

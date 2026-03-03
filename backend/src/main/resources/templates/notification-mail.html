@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body style="font-family: Arial, sans-serif;">
+    <h2 style="color: #2c3e50;">Mise à jour de votre emploi du temps</h2>
+    <p>Bonjour,</p>
+    <p>Votre demande de modification concernant le cours : <strong th:text="${courseName}">Nom du cours</strong> a été traitée.</p>
+    <p>Le nouveau statut est : <span style="font-weight: bold; color: #2980b9;" th:text="${status}">STATUS</span></p>
+    <p>Salle : <span th:text="${room}">N/A</span></p>
+    <br>
+    <p>Cordialement,<br>L'équipe de gestion de l'EDT</p>
+</body>
+</html>
