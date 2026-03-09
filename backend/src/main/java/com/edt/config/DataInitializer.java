@@ -35,6 +35,7 @@ public class DataInitializer {
             createDefaultUser("etudiant@etudiant.com", "etudiant", UserRole.STUDENT);
             createDefaultUser("enseignant@enseignant.com", "enseignant", UserRole.TEACHER);
             createDefaultUser("secretaire@secretaire.com", "secretaire", UserRole.SECRETARY);
+            createDefaultUser("respo@respo.com", "respo", UserRole.EDT_SUPERVISOR);
             // 3. Initialize Teacher Accounts
             createDummyTeachersIfEmpty();
             createTeacherAccounts();

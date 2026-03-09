@@ -17,6 +17,7 @@ public interface TeacherRepository extends JpaRepository<Teacher, Long> {
      * Cherche un enseignant dont le lastName correspond au nom complet ICS ("NOM PRENOM").
      * On trim() la valeur en DB car les exports ont parfois un espace de fin.
      */
-    @Query("SELECT t FROM Teacher t WHERE TRIM(LOWER(t.lastName)) = LOWER(TRIM(:fullName))")
+    @Query("SELECT t FROM Teacher t WHERE TRIM(LOWER(CONCAT(t.lastName, ' ', COALESCE(t.firstName, '')))) = LOWER(TRIM(:fullName)) " +
+           "OR TRIM(LOWER(t.lastName)) = LOWER(TRIM(:fullName))")
     Optional<Teacher> findByFullName(@Param("fullName") String fullName);
 }
