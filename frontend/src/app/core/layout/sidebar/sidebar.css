@@ -106,3 +106,65 @@ nav {
   align-items: center;
   justify-content: center;
 }
+
+/* Styles for dropdown menus */
+.menu-parent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #cbd5e1; /* Slate 300 */
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-parent:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+
+.menu-parent.active-parent {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.menu-parent-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.chevron-icon {
+  transition: transform 0.2s ease;
+  opacity: 0.7;
+}
+
+.submenu {
+  margin-top: 0.25rem !important;
+  margin-bottom: 0.5rem !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem !important;
+}
+
+.submenu-link {
+  padding: 0.5rem 1rem 0.5rem 3rem !important;
+  font-size: 0.9rem !important;
+  color: #94a3b8 !important; /* Lighter than main links */
+}
+
+.submenu-link:hover {
+  color: #e2e8f0 !important;
+}
+
+.submenu-link.active {
+  background-color: transparent !important;
+  color: #60a5fa !important;
+}
+
+.submenu-link.active::before {
+  display: none; /* remove the left bar for submenus */
+}

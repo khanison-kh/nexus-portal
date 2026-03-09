@@ -5,12 +5,37 @@
   </div>
   <div class="links">
     <ul>
-      @for (item of menuItems; track item.link) {
+      @for (item of menuItems; track item.label) {
         <li>
-          <a [routerLink]="item.link" routerLinkActive="active">
-            <lucide-icon [img]="item.icon" [size]="20" class="icon"></lucide-icon>
-            <span>{{ item.label }}</span>
-          </a>
+          <!-- If menu item has no children -->
+          @if (!item.children || item.children.length === 0) {
+            <a [routerLink]="item.link" routerLinkActive="active">
+              <lucide-icon [img]="item.icon" [size]="20" class="icon"></lucide-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          }
+          <!-- If menu item has children (dropdown) -->
+          @else {
+            <div class="menu-parent" (click)="toggleMenu(item.label)" [class.active-parent]="isMenuOpen[item.label]">
+              <div class="menu-parent-label">
+                <lucide-icon [img]="item.icon" [size]="20" class="icon"></lucide-icon>
+                <span>{{ item.label }}</span>
+              </div>
+              <lucide-icon class="chevron-icon" [img]="isMenuOpen[item.label] ? ChevronDownIcon : ChevronRightIcon" [size]="16"></lucide-icon>
+            </div>
+            
+            @if (isMenuOpen[item.label]) {
+              <ul class="submenu">
+                @for (child of item.children; track child.link) {
+                  <li>
+                    <a [routerLink]="child.link" routerLinkActive="active" class="submenu-link">
+                      <span>{{ child.label }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          }
         </li>
       }
     </ul>

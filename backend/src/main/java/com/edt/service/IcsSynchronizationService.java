@@ -117,16 +117,24 @@ public class IcsSynchronizationService {
         }
         event.setRooms(rooms);
 
-        // Resolve Teachers — lookup by full name (lastName stores "NOM PRENOM"), no auto-creation
+        // Resolve Teachers
         Set<Teacher> teachers = new HashSet<>();
         if (parsed.teachers() != null) {
             for (String teacherName : parsed.teachers()) {
                 if (teacherName == null || teacherName.isBlank()) continue;
-                teacherRepository.findByFullName(teacherName.trim())
-                        .ifPresentOrElse(
-                            teachers::add,
-                            () -> log.debug("Teacher not found in DB, skipping: '{}'", teacherName.trim())
-                        );
+                Teacher teacher = teacherRepository.findByFullName(teacherName.trim())
+                        .orElseGet(() -> {
+                            Teacher newTeacher = new Teacher();
+                            // ICS usually provides "LASTNAME FIRSTNAME" or just "LASTNAME"
+                            // For simplicity, we store the full string in lastName if we can't split safely,
+                            // or we can try to split by space.
+                            String[] parts = teacherName.trim().split(" ", 2);
+                            newTeacher.setLastName(parts[0]);
+                            newTeacher.setFirstName(parts.length > 1 ? parts[1] : "");
+                            log.info("Auto-created new teacher: {}", teacherName.trim());
+                            return teacherRepository.save(newTeacher);
+                        });
+                teachers.add(teacher);
             }
         }
         event.setTeachers(teachers);
