@@ -1,26 +1,26 @@
 <body>
   <section class="gestion-ticket">
 
-    <input type="text" placeholder="Rechercher..." class="search-bar" />
+    <!-- <input type="text" placeholder="Rechercher..." class="search-bar" /> -->
 
     <div class="infos">
       <button class="info-total" (click)="changerFiltre('total')" [class.total]="filtreActif === 'total'">
-        <p>3</p>
+        <p>{{ totalCount }}</p>
         <p>Total</p>
       </button>
 
       <button class="info-enAttente" (click)="changerFiltre('PENDING')" [class.attente]="filtreActif === 'PENDING'">
-        <p>3</p>
+        <p>{{ pendingCount }}</p>
         <p>En attente</p>
       </button>
 
       <button class="info-accepte"(click)="changerFiltre('APPROVED')" [class.accepte]="filtreActif === 'APPROVED'">
-        <p>3</p>
+        <p>{{ approvedCount }}</p>
         <p>Accepté</p>
       </button>
 
       <button class="info-Refuse"(click)="changerFiltre('REJECTED')" [class.refuse]="filtreActif === 'REJECTED'">
-        <p>3</p>
+        <p>{{ rejectedCount }}</p>
         <p>Refusés</p>
       </button>
     </div>
@@ -61,6 +61,7 @@
       </button>
     </div>
 
+    <!--
     <div>
       <p>Filtres</p>
       <label for="status">Status</label>
@@ -80,7 +81,10 @@
         <option value="OTHER">Autre</option>
       </select>
     </div>
+    -->
 
+    <!--
+    >
     <div>
       <p>Activité récente</p>
       <ul>
@@ -100,6 +104,7 @@
         </li>
       </ul>
     </div>
+    -->
 
     <div>
       <p>Notifications</p>

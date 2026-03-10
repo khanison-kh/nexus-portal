@@ -194,7 +194,7 @@ export class PopupNewTicket {
       const startISO = `${date}`;
       const endISO = `${date}`;
 
-      const url = `http://localhost:8080/api/test/timetable/free-slots-by-room?start=${startISO}&end=${endISO}&startTime=${startTime}&endTime=${endTime}`;
+      const url = `http://localhost:8080/api/timetable/free-slots-by-room?start=${startISO}&end=${endISO}&startTime=${startTime}&endTime=${endTime}`;
 
       this.http.get<any[]>(url).subscribe({
         next: (data) => {
@@ -212,7 +212,7 @@ export class PopupNewTicket {
     const startISO = `${date}T${startTime}Z`;
     const endISO = `${date}T${endTime}Z`;
 
-    const url = `http://localhost:8080/api/test/timetable/by-period?start=${startISO}&end=${endISO}`;
+    const url = `http://localhost:8080/api/timetable/by-period?start=${startISO}&end=${endISO}`;
 
     this.http.get<any[]>(url).subscribe({
       next: (data) => {
@@ -232,7 +232,7 @@ export class PopupNewTicket {
 
     if (!start || !end) return;
 
-    const url = `http://localhost:8080/api/test/timetable/free-slots-by-room?start=${start}&end=${end}`;
+    const url = `http://localhost:8080/api/timetable/free-slots-by-room?start=${start}&end=${end}`;
 
     this.http.get<any[]>(url).subscribe({
       next: (data) => {

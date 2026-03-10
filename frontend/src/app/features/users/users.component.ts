@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { StudentGroupDto, StudentGroupService } from '../edt/services/student-group';
 import { ImportReport, UserDto, UserService } from '../../services/user.service';
 
 @Component({
@@ -39,12 +40,25 @@ export class UsersComponent implements OnInit {
   saveLoading = false;
   deleteLoading = false;
   modalError: string | null = null;
-  editForm = { firstName: '', lastName: '', email: '', role: 'STUDENT', password: '' };
+  editForm = { firstName: '', lastName: '', email: '', role: 'STUDENT', password: '', groupCode: '' };
 
-  constructor(private userService: UserService) {}
+  studentGroups: StudentGroupDto[] = [];
+
+  constructor(
+    private userService: UserService,
+    private studentGroupService: StudentGroupService
+  ) { }
 
   ngOnInit() {
     this.loadUsers();
+    this.loadGroups();
+  }
+
+  loadGroups() {
+    this.studentGroupService.getAllStudentGroups().subscribe({
+      next: (groups) => (this.studentGroups = groups),
+      error: (err) => console.error('Error loading groups:', err),
+    });
   }
 
   loadUsers() {
@@ -194,7 +208,7 @@ export class UsersComponent implements OnInit {
   // -----------------------------------------------------------------------
   openCreateUserModal() {
     this.selectedUser = null;
-    this.editForm = { firstName: '', lastName: '', email: '', role: 'STUDENT', password: '' };
+    this.editForm = { firstName: '', lastName: '', email: '', role: 'STUDENT', password: '', groupCode: '' };
     this.isCreating = true;
     this.isEditing = true;
     this.showDeleteConfirm = false;
@@ -210,6 +224,7 @@ export class UsersComponent implements OnInit {
       email: user.email,
       role: user.role,
       password: '',
+      groupCode: user.groupCode || ''
     };
     this.isCreating = false;
     this.isEditing = false;
@@ -252,6 +267,7 @@ export class UsersComponent implements OnInit {
           email: this.editForm.email,
           role: this.editForm.role,
           password: this.editForm.password || 'changeme',
+          groupCode: this.editForm.role === 'STUDENT' ? this.editForm.groupCode : undefined
         })
         .subscribe({
           next: () => {
@@ -273,6 +289,7 @@ export class UsersComponent implements OnInit {
           email: this.editForm.email,
           role: this.editForm.role,
           password: this.editForm.password || undefined,
+          groupCode: this.editForm.role === 'STUDENT' ? this.editForm.groupCode : ''
         })
         .subscribe({
           next: () => {

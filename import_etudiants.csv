@@ -1,0 +1,5 @@
+nom;prenom;adresseMail;typeCompte;groupe;numeroICS
+Dupont;Jean;;etudiant;G1S1;
+Martin;Alice;;etudiant;G2S2;
+Lefebvre;Marie;marie.lefebvre@etu.univ-lyon1.fr;etudiant;DACS;
+Dufour;Lucas;;etudiant;AGED;

@@ -40,7 +40,7 @@
       <img src="icons8-edit-text-file-100.png" alt="Info Icon">
       <div>
         <p>Type de demande</p>
-        <p>{{ data.value.modification_type }}</p>
+        <p>{{ data.value.modificationType }}</p>
       </div>
     </div>
 
@@ -71,29 +71,32 @@
     @if (data.value.modificationType === 'RESCHEDULING')
     {
       <div>
+        <h2>Horraire à modifier</h2>
         <p>
           Salle :
-          @for (item of data.value.courseFrom.locations; track item.id) {
+          @for (item of data.value.courseFrom.rooms; track item.id) {
             <span>{{ item.name }}</span>
           }
         </p>
-        <p>{{ data.value.courseFrom.startAt }}</p>
-        <p>{{ data.value.courseFrom.endAt }}</p>
+        <p>{{ data.value.courseFrom.startAt | date }}</p>
+        <p>{{ data.value.courseFrom.endAt | date }}</p>
       </div>
 
+      <h2>Nouvel Horraire</h2>
       <div>
-        <p>{{ data.value.date_to_start }}</p>
-        <p>{{ data.value.date_to_end }}</p>
-        <p>{{ data.value.location.name }}</p>
+        <p>Salle : {{ data.value.location.name }}</p>
+        <p>{{ data.value.date_to_start | date }}</p>
+        <p>{{ data.value.date_to_end | date }}</p>
       </div>
     }
 
     @if (data.value.modificationType === 'DESCHEDULING')
     {
       <div>
+        <h2>Horraire à annuler</h2>
         <p>
           Salle :
-          @for (item of data.value.courseToDelete.locations; track item.id) {
+          @for (item of data.value.courseToDelete.rooms; track item.id) {
             <span>{{ item.name }}</span>
           }
         </p>
@@ -105,14 +108,35 @@
     @if (data.value.modificationType === 'ROOM_CHANGE')
     {
       <div>
+        <h2>Horraire à modifier</h2>
         <p>
           Salle :
-          @for (item of data.value.courseToChangeRoom.locations; track item.id) {
+          @for (item of data.value.courseToChangeRoom.rooms; track item.id) {
             <span>{{ item.name }}</span>
           }
         </p>
         <p>{{ data.value.courseToChangeRoom.startAt }}</p>
         <p>{{ data.value.courseToChangeRoom.endAt }}</p>
+      </div>
+
+      <div>
+        <h2>Nouvelle salle</h2>
+        <p>{{ data.value.location.name }}</p>
+      </div>
+    }
+
+    @if (data.value.modificationType === 'SCHEDULING')
+    {
+      <div>
+        <h2>Horraire à créer</h2>
+        <p>
+          Salle :
+          @for (item of data.value.courseToCreate.rooms; track item.id) {
+            <span>{{ item.name }}</span>
+          }
+        </p>
+        <p>{{ data.value.courseToCreate.startAt }}</p>
+        <p>{{ data.value.courseToCreate.endAt }}</p>
       </div>
     }
 

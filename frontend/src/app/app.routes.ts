@@ -67,8 +67,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/rooms/rooms.component').then((m) => m.RoomsComponent),
   },
   {
+    path: 'recherche-avancee',
+    canActivate: [authGuard],
+    title: 'Nexus Portal - Recherche Avancée',
+    loadComponent: () => import('./features/search-advanced/search-advanced').then((m) => m.SearchAdvanced),
+  },
+  {
     path: 'notifications',
-    redirectTo: 'dashboard', // Placeholder, as notifications page is not implemented
+    canActivate: [authGuard],
+    title: 'Nexus Portal - Notifications',
+    loadComponent: () => import('./features/notifications/notifications').then((m) => m.Notifications),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];

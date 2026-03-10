@@ -76,8 +76,20 @@ export class LoginComponent implements OnInit {
       next: (res: AuthResponse) => {
         console.log('Login success', res);
         const role = this.authService.getUserRole();
-        if (role === 'ADMINISTRATOR' && this.returnUrl === '/') {
-          this.router.navigate(['/dashboard']);
+        if (this.returnUrl === '/') {
+          switch (role) {
+            case 'STUDENT':
+            case 'TEACHER':
+              this.router.navigate(['/edt']);
+              break;
+            case 'ADMINISTRATOR':
+            case 'SECRETARY':
+            case 'EDT_SUPERVISOR':
+              this.router.navigate(['/dashboard']);
+              break;
+            default:
+              this.router.navigate([this.returnUrl]);
+          }
         } else {
           this.router.navigate([this.returnUrl]);
         }

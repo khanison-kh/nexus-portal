@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/users")
-@CrossOrigin(origins = {"http://localhost:4200", "http://localhost", "http://localhost:80"})
+@CrossOrigin(origins = { "http://localhost:4200", "http://localhost", "http://localhost:80" })
 public class UserController {
 
     private final UserRepository userRepository;
@@ -32,16 +32,19 @@ public class UserController {
     private final UserImportExportService importExportService;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.edt.repository.StudentGroupRepository studentGroupRepository;
 
     public UserController(UserRepository userRepository,
-                          PersonRepository personRepository,
-                          UserImportExportService importExportService,
-                          RoleRepository roleRepository,
-                          PasswordEncoder passwordEncoder) {
+            PersonRepository personRepository,
+            UserImportExportService importExportService,
+            RoleRepository roleRepository,
+            com.edt.repository.StudentGroupRepository studentGroupRepository,
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.personRepository = personRepository;
         this.importExportService = importExportService;
         this.roleRepository = roleRepository;
+        this.studentGroupRepository = studentGroupRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -65,24 +68,31 @@ public class UserController {
                     .map(Enum::name)
                     .orElse("UNKNOWN");
 
-            String firstName, lastName;
+            String firstName = "", lastName = "", groupCode = null;
             if (person != null) {
                 firstName = person.getFirstName();
-                lastName  = person.getLastName();
+                lastName = person.getLastName();
+                if (person instanceof com.edt.model.entity.academics.Student student) {
+                    if (student.getGroup() != null) {
+                        groupCode = student.getGroup().getCode().name();
+                    }
+                }
             } else {
-                // Fallback: extract from email local part (e.g. "jean.dupont@..." → "Jean" / "Dupont")
+                // Fallback: extract from email local part (e.g. "jean.dupont@..." → "Jean" /
+                // "Dupont")
                 String localPart = user.getEmail().split("@")[0];
                 String[] nameParts = localPart.split("\\.");
                 if (nameParts.length >= 2) {
                     firstName = capitalize(nameParts[0]);
-                    lastName  = capitalize(nameParts[1]);
+                    lastName = capitalize(nameParts[1]);
                 } else {
                     firstName = capitalize(localPart);
-                    lastName  = "";
+                    lastName = "";
                 }
             }
 
-            return new UserDto(user.getId(), user.getEmail(), firstName, lastName, roleName, user.getCreatedAt());
+            return new UserDto(user.getId(), user.getEmail(), firstName, lastName, roleName, groupCode,
+                    user.getCreatedAt());
         }).collect(Collectors.toList());
 
         return ResponseEntity.ok(userDtos);
@@ -99,14 +109,17 @@ public class UserController {
         if (userRepository.findByEmail(email).isPresent())
             return ResponseEntity.badRequest().body("Cet email est déjà utilisé.");
 
-        String roleStr   = body.getOrDefault("role", "STUDENT");
-        String password  = body.getOrDefault("password", "changeme");
+        String roleStr = body.getOrDefault("role", "STUDENT");
+        String password = body.getOrDefault("password", "changeme");
         String firstName = body.getOrDefault("firstName", "");
-        String lastName  = body.getOrDefault("lastName", "");
+        String lastName = body.getOrDefault("lastName", "");
 
         UserRole roleEnum;
-        try { roleEnum = UserRole.valueOf(roleStr); }
-        catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body("Rôle invalide: " + roleStr); }
+        try {
+            roleEnum = UserRole.valueOf(roleStr);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body("Rôle invalide: " + roleStr);
+        }
 
         Role roleEntity = roleRepository.findByName(roleEnum)
                 .orElseThrow(() -> new RuntimeException("Rôle non trouvé"));
@@ -117,21 +130,39 @@ public class UserController {
         user.getRoles().add(roleEntity);
         userRepository.save(user);
 
-        // Create associated Person if name provided
-        if (!firstName.isBlank() || !lastName.isBlank()) {
-            com.edt.model.entity.academics.Teacher person = new com.edt.model.entity.academics.Teacher();
-            person.setFirstName(firstName);
-            person.setLastName(lastName);
-            person.setUser(user);
-            personRepository.save(person);
+        // Create associated Person if name provided or if role is STUDENT/TEACHER
+        if (!firstName.isBlank() || !lastName.isBlank() || roleEnum == UserRole.STUDENT
+                || roleEnum == UserRole.TEACHER) {
+            String groupCodeStr = body.get("groupCode");
+            if (roleEnum == UserRole.STUDENT) {
+                com.edt.model.entity.academics.Student person = new com.edt.model.entity.academics.Student();
+                person.setFirstName(firstName);
+                person.setLastName(lastName);
+                person.setUser(user);
+
+                if (groupCodeStr != null && !groupCodeStr.isBlank()) {
+                    try {
+                        com.edt.model.enums.StudentGroupCode code = com.edt.model.enums.StudentGroupCode
+                                .valueOf(groupCodeStr.toUpperCase());
+                        studentGroupRepository.findByCode(code).ifPresent(person::setGroup);
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                }
+                personRepository.save(person);
+            } else {
+                com.edt.model.entity.academics.Teacher person = new com.edt.model.entity.academics.Teacher();
+                person.setFirstName(firstName);
+                person.setLastName(lastName);
+                person.setUser(user);
+                personRepository.save(person);
+            }
         }
 
         return ResponseEntity.status(201).body(Map.of(
                 "id", user.getId(),
                 "email", user.getEmail(),
                 "role", roleStr,
-                "message", "Compte créé avec succès."
-        ));
+                "message", "Compte créé avec succès."));
     }
 
     // ------------------------------------------------------------------
@@ -147,9 +178,8 @@ public class UserController {
             return ResponseEntity.ok(Map.of(
                     "created", report.created(),
                     "skipped", report.skipped(),
-                    "errors",  report.errors(),
-                    "errorMessages", report.errorMessages()
-            ));
+                    "errors", report.errors(),
+                    "errorMessages", report.errorMessages()));
         } catch (IOException e) {
             return ResponseEntity.internalServerError().body("Erreur de lecture du fichier: " + e.getMessage());
         }
@@ -173,7 +203,8 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody Map<String, String> body) {
         User user = userRepository.findById(id).orElse(null);
-        if (user == null) return ResponseEntity.notFound().build();
+        if (user == null)
+            return ResponseEntity.notFound().build();
 
         // Update email
         String newEmail = body.get("email");
@@ -206,19 +237,35 @@ public class UserController {
 
         userRepository.save(user);
 
-        // Update Person (firstName / lastName)
+        // Update Person (firstName / lastName / group)
         String firstName = body.get("firstName");
-        String lastName  = body.get("lastName");
-        if (firstName != null || lastName != null) {
-            personRepository.findAll().stream()
-                    .filter(p -> p.getUser() != null && p.getUser().getId().equals(id))
-                    .findFirst()
-                    .ifPresent(person -> {
-                        if (firstName != null && !firstName.isBlank()) person.setFirstName(firstName);
-                        if (lastName  != null && !lastName.isBlank())  person.setLastName(lastName);
-                        personRepository.save(person);
-                    });
-        }
+        String lastName = body.get("lastName");
+        String groupCodeStr = body.get("groupCode");
+
+        personRepository.findAll().stream()
+                .filter(p -> p.getUser() != null && p.getUser().getId().equals(id))
+                .findFirst()
+                .ifPresent(person -> {
+                    if (firstName != null && !firstName.isBlank())
+                        person.setFirstName(firstName);
+                    if (lastName != null && !lastName.isBlank())
+                        person.setLastName(lastName);
+
+                    if (person instanceof com.edt.model.entity.academics.Student student) {
+                        try {
+                            if (groupCodeStr != null && !groupCodeStr.isBlank()) {
+                                com.edt.model.enums.StudentGroupCode code = com.edt.model.enums.StudentGroupCode
+                                        .valueOf(groupCodeStr.toUpperCase());
+                                studentGroupRepository.findByCode(code).ifPresent(student::setGroup);
+                            } else if (groupCodeStr != null && groupCodeStr.isBlank()) {
+                                student.setGroup(null);
+                            }
+                        } catch (IllegalArgumentException ignored) {
+                        }
+                    }
+
+                    personRepository.save(person);
+                });
 
         return ResponseEntity.ok(Map.of("message", "Compte mis à jour avec succès."));
     }
@@ -229,7 +276,8 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         User user = userRepository.findById(id).orElse(null);
-        if (user == null) return ResponseEntity.notFound().build();
+        if (user == null)
+            return ResponseEntity.notFound().build();
 
         // Remove linked Person first (FK constraint)
         personRepository.findAll().stream()
@@ -245,8 +293,8 @@ public class UserController {
     // Helpers
     // ------------------------------------------------------------------
     private static String capitalize(String s) {
-        if (s == null || s.isBlank()) return s;
+        if (s == null || s.isBlank())
+            return s;
         return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
     }
 }
-
