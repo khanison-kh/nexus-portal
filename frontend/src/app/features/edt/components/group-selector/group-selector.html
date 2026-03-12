@@ -5,7 +5,7 @@
         <input
           type="text"
           class="group-search-input"
-          placeholder="Rechercher un groupe"
+          placeholder="Rechercher un groupe ou un enseignant"
           [ngModel]="searchTerm()"
           (ngModelChange)="searchTerm.set($event)"
           (focus)="openDropdown()"
@@ -26,7 +26,11 @@
         type="button"
         class="clear-btn"
         (click)="onClearGroups()"
-        [disabled]="selectedGroupsList().length === 0 && !isUnusedRoomsSelected()"
+        [disabled]="
+          selectedGroupsList().length === 0 &&
+          selectedTeacherBadges().length === 0 &&
+          !isUnusedRoomsSelected()
+        "
         title="Effacer tout"
       >
         <mat-icon class="btn-icon" aria-hidden="true">delete</mat-icon>
@@ -50,63 +54,102 @@
               Salles libres
             </button>
           </div>
-          <div class="year-groups">
-            @for (year of yearGroups(); track year.label) {
-              <div class="year-group">
-                <button class="year-header" type="button" (click)="toggleYear(year.label)">
-                  <span>{{ year.label }}</span>
-                  <span class="chevron" [class.open]="isYearExpanded(year.label)">▾</span>
-                </button>
-                @if (isYearExpanded(year.label)) {
-                  <div class="group-list">
-                    @for (group of year.groups; track group.label) {
-                      @if (group.subgroups.length > 1) {
-                        <button
-                          type="button"
-                          class="group-item"
-                          [class.active]="isBaseSelected(group.subgroups)"
-                          (click)="toggleBaseGroup(group.subgroups)"
-                        >
-                          {{ group.label }}
-                        </button>
-                        <div class="subgroup-list">
-                          @for (subgroup of group.subgroups; track subgroup) {
+          @if (filteredTeachers().length > 0) {
+            <div class="selector-section">
+              <button class="year-header" type="button" (click)="toggleTeachers()">
+                <span>Enseignants</span>
+                <span class="chevron" [class.open]="isTeachersExpanded()">▾</span>
+              </button>
+              @if (isTeachersExpanded()) {
+                <div class="teacher-list">
+                  @for (teacher of filteredTeachers(); track teacher.id) {
+                    <button
+                      type="button"
+                      class="group-item"
+                      [class.active]="isTeacherSelected(teacher.id)"
+                      (click)="toggleTeacher(teacher.id)"
+                    >
+                      {{ teacher.displayName }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (yearGroups().length > 0) {
+            <div class="selector-section">
+              <div class="year-groups">
+                @for (year of yearGroups(); track year.label) {
+                  <div class="year-group">
+                    <button class="year-header" type="button" (click)="toggleYear(year.label)">
+                      <span>{{ year.label }}</span>
+                      <span class="chevron" [class.open]="isYearExpanded(year.label)">▾</span>
+                    </button>
+                    @if (isYearExpanded(year.label)) {
+                      <div class="group-list">
+                        @for (group of year.groups; track group.label) {
+                          @if (group.subgroups.length > 1) {
                             <button
                               type="button"
-                              class="group-item subgroup"
-                              [class.active]="isGroupSelected(subgroup)"
-                              (click)="toggleGroup(subgroup)"
+                              class="group-item"
+                              [class.active]="isBaseSelected(group.subgroups)"
+                              (click)="toggleBaseGroup(group.subgroups)"
                             >
-                              {{ subgroup }}
+                              {{ group.label }}
+                            </button>
+                            <div class="subgroup-list">
+                              @for (subgroup of group.subgroups; track subgroup) {
+                                <button
+                                  type="button"
+                                  class="group-item subgroup"
+                                  [class.active]="isGroupSelected(subgroup)"
+                                  (click)="toggleGroup(subgroup)"
+                                >
+                                  {{ subgroup }}
+                                </button>
+                              }
+                            </div>
+                          } @else {
+                            <button
+                              type="button"
+                              class="group-item"
+                              [class.active]="isGroupSelected(group.subgroups[0])"
+                              (click)="toggleGroup(group.subgroups[0])"
+                            >
+                              {{ group.label }}
                             </button>
                           }
-                        </div>
-                      } @else {
-                        <button
-                          type="button"
-                          class="group-item"
-                          [class.active]="isGroupSelected(group.subgroups[0])"
-                          (click)="toggleGroup(group.subgroups[0])"
-                        >
-                          {{ group.label }}
-                        </button>
-                      }
+                        }
+                      </div>
                     }
                   </div>
                 }
               </div>
-            }
-          </div>
+            </div>
+          }
+
+          @if (filteredTeachers().length === 0 && yearGroups().length === 0) {
+            <div class="dropdown-state">Aucun résultat</div>
+          }
         }
       </div>
     }
   </div>
 
-  @if (selectedGroupsList().length > 0 || isUnusedRoomsSelected()) {
+  @if (
+    selectedGroupsList().length > 0 || selectedTeacherBadges().length > 0 || isUnusedRoomsSelected()
+  ) {
     <div class="active-groups">
       @if (isUnusedRoomsSelected()) {
         <button type="button" class="group-badge" (click)="toggleUnusedRooms()">
           <span class="badge-label">Salles libres</span>
+          <mat-icon class="badge-icon" aria-hidden="true">close</mat-icon>
+        </button>
+      }
+      @for (teacher of selectedTeacherBadges(); track teacher.id) {
+        <button type="button" class="group-badge" (click)="removeSelectedTeacher(teacher.id)">
+          <span class="badge-label">{{ teacher.displayName }}</span>
           <mat-icon class="badge-icon" aria-hidden="true">close</mat-icon>
         </button>
       }

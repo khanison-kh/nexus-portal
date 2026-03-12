@@ -13,7 +13,6 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
-import com.edt.repository.RoomRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -24,6 +23,7 @@ import com.edt.model.entity.academics.StudentGroup;
 import com.edt.model.entity.academics.Teacher;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
+import com.edt.repository.RoomRepository;
 import com.edt.repository.TimetableEventRepository;
 
 class TimetableEventServiceTest {
@@ -163,4 +163,19 @@ class TimetableEventServiceTest {
 
         assertTrue(result.isEmpty());
     }
+
+        @Test
+        @DisplayName("Should query repository by teacher when teacher id is provided")
+        void shouldQueryRepositoryByTeacherWhenTeacherIdIsProvided() {
+
+                Instant start = Instant.parse("2026-02-02T00:00:00Z");
+                Instant end = Instant.parse("2026-02-09T00:00:00Z");
+
+                when(repository.findDistinctByTeachers_IdAndStartAtBetween(5L, start, end))
+                                .thenReturn(List.of());
+
+                service.getEventsBetweenDatesAndTeacher(start, end, 5L);
+
+                verify(repository).findDistinctByTeachers_IdAndStartAtBetween(5L, start, end);
+        }
 }

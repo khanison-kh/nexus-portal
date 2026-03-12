@@ -13,6 +13,7 @@
   position: relative;
   width: fit-content;
   flex-shrink: 0;
+  min-width: 320px;
 }
 
 .clear-btn:disabled {
@@ -146,6 +147,14 @@
 
 .special-options {
   padding: 0;
+}
+
+.selector-section {
+  border-top: 1px solid #f3f4f6;
+}
+
+.teacher-list {
+  padding: 4px 0;
 }
 
 .unused-rooms-btn {
