@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.edt.model.entity.timetable.TimetableEvent;
@@ -24,6 +25,19 @@ public interface TimetableEventRepository extends JpaRepository<TimetableEvent, 
     List<TimetableEvent> findByStartAtBetween(Instant start, Instant end);
 
     List<TimetableEvent> findDistinctByTeachers_IdAndStartAtBetween(Long teacherId, Instant start, Instant end);
+
+    @Query("""
+        SELECT DISTINCT e FROM TimetableEvent e
+        JOIN e.rooms r
+        WHERE r.id = :roomId
+        AND e.startAt < :end
+        AND e.endAt > :start
+        """)
+    List<TimetableEvent> findDistinctByRoomIdAndOverlappingDates(
+            @Param("roomId") Long roomId,
+            @Param("start") Instant start,
+            @Param("end") Instant end
+    );
 
     @Query("""
        SELECT e FROM TimetableEvent e

@@ -24,9 +24,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.edt.dto.RoomDto;
 import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.Room.RoomType;
 import com.edt.repository.RoomRepository;
+import com.edt.service.RoomService;
 
 @RestController
 @RequestMapping("/api/rooms")
@@ -34,9 +36,11 @@ import com.edt.repository.RoomRepository;
 public class RoomController {
 
     private final RoomRepository roomRepository;
+    private final RoomService roomService;
 
-    public RoomController(RoomRepository roomRepository) {
+    public RoomController(RoomRepository roomRepository, RoomService roomService) {
         this.roomRepository = roomRepository;
+        this.roomService = roomService;
     }
 
     // ---------------------------------------------------------------
@@ -45,6 +49,11 @@ public class RoomController {
     @GetMapping
     public ResponseEntity<List<Room>> getAllRooms() {
         return ResponseEntity.ok(roomRepository.findAll());
+    }
+
+    @GetMapping("/used-in-timetable")
+    public ResponseEntity<List<RoomDto>> getRoomsUsedInTimetable() {
+        return ResponseEntity.ok(roomService.getRoomsUsedInTimetable());
     }
 
     // ---------------------------------------------------------------

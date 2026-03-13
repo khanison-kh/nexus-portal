@@ -81,10 +81,16 @@ public class TimetableEventService {
         return code;
     }
 
-    public List<TimetableEventDto> getEventsBetweenDatesAndTeacher(Instant start, Instant end, Long teacherId) {
-        List<TimetableEvent> events = teacherId == null
-            ? timetableEventRepository.findByStartAtBetween(start, end)
-            : timetableEventRepository.findDistinctByTeachers_IdAndStartAtBetween(teacherId, start, end);
+    public List<TimetableEventDto> getEventsBetweenDates(Instant start, Instant end, Long teacherId, Long roomId) {
+        List<TimetableEvent> events;
+
+        if (teacherId != null) {
+            events = timetableEventRepository.findDistinctByTeachers_IdAndStartAtBetween(teacherId, start, end);
+        } else if (roomId != null) {
+            events = timetableEventRepository.findDistinctByRoomIdAndOverlappingDates(roomId, start, end);
+        } else {
+            events = timetableEventRepository.findByStartAtBetween(start, end);
+        }
 
         return events.stream()
                 .map(this::toDto)

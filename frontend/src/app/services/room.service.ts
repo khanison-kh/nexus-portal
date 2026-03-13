@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface RoomDto {
@@ -8,6 +8,12 @@ export interface RoomDto {
   capacity: number;
   type: string;
   adeResourceId: number | null;
+}
+
+export interface TimetableRoomDto {
+  id: number;
+  name: string;
+  type: string;
 }
 
 export interface ImportReport {
@@ -32,6 +38,12 @@ export class RoomService {
     return this.http.get<RoomDto[]>(this.apiUrl, { headers: this.getHeaders() });
   }
 
+  getRoomsUsedInTimetable(): Observable<TimetableRoomDto[]> {
+    return this.http.get<TimetableRoomDto[]>(`${this.apiUrl}/used-in-timetable`, {
+      headers: this.getHeaders(),
+    });
+  }
+
   createRoom(data: Partial<RoomDto>): Observable<RoomDto> {
     return this.http.post<RoomDto>(this.apiUrl, data, { headers: this.getHeaders() });
   }
@@ -47,10 +59,15 @@ export class RoomService {
   importRooms(file: File): Observable<ImportReport> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<ImportReport>(`${this.apiUrl}/import`, formData, { headers: this.getHeaders() });
+    return this.http.post<ImportReport>(`${this.apiUrl}/import`, formData, {
+      headers: this.getHeaders(),
+    });
   }
 
   exportRooms(): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/export`, { headers: this.getHeaders(), responseType: 'blob' });
+    return this.http.get(`${this.apiUrl}/export`, {
+      headers: this.getHeaders(),
+      responseType: 'blob',
+    });
   }
 }

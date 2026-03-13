@@ -5,7 +5,7 @@
         <input
           type="text"
           class="group-search-input"
-          placeholder="Rechercher un groupe ou un enseignant"
+          placeholder="Rechercher un groupe, un enseignant ou une salle"
           [ngModel]="searchTerm()"
           (ngModelChange)="searchTerm.set($event)"
           (focus)="openDropdown()"
@@ -29,6 +29,7 @@
         [disabled]="
           selectedGroupsList().length === 0 &&
           selectedTeacherBadges().length === 0 &&
+          selectedRoomBadges().length === 0 &&
           !isUnusedRoomsSelected()
         "
         title="Effacer tout"
@@ -70,6 +71,29 @@
                       (click)="toggleTeacher(teacher.id)"
                     >
                       {{ teacher.displayName }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (filteredRooms().length > 0) {
+            <div class="selector-section">
+              <button class="year-header" type="button" (click)="toggleRooms()">
+                <span>Salles</span>
+                <span class="chevron" [class.open]="isRoomsExpanded()">▾</span>
+              </button>
+              @if (isRoomsExpanded()) {
+                <div class="teacher-list">
+                  @for (room of filteredRooms(); track room.id) {
+                    <button
+                      type="button"
+                      class="group-item"
+                      [class.active]="isRoomSelected(room.id)"
+                      (click)="toggleRoom(room.id)"
+                    >
+                      {{ room.name }}
                     </button>
                   }
                 </div>
@@ -129,7 +153,11 @@
             </div>
           }
 
-          @if (filteredTeachers().length === 0 && yearGroups().length === 0) {
+          @if (
+            filteredTeachers().length === 0 &&
+            filteredRooms().length === 0 &&
+            yearGroups().length === 0
+          ) {
             <div class="dropdown-state">Aucun résultat</div>
           }
         }
@@ -138,7 +166,10 @@
   </div>
 
   @if (
-    selectedGroupsList().length > 0 || selectedTeacherBadges().length > 0 || isUnusedRoomsSelected()
+    selectedGroupsList().length > 0 ||
+    selectedTeacherBadges().length > 0 ||
+    selectedRoomBadges().length > 0 ||
+    isUnusedRoomsSelected()
   ) {
     <div class="active-groups">
       @if (isUnusedRoomsSelected()) {
@@ -150,6 +181,12 @@
       @for (teacher of selectedTeacherBadges(); track teacher.id) {
         <button type="button" class="group-badge" (click)="removeSelectedTeacher(teacher.id)">
           <span class="badge-label">{{ teacher.displayName }}</span>
+          <mat-icon class="badge-icon" aria-hidden="true">close</mat-icon>
+        </button>
+      }
+      @for (room of selectedRoomBadges(); track room.id) {
+        <button type="button" class="group-badge" (click)="removeSelectedRoom(room.id)">
+          <span class="badge-label">{{ room.name }}</span>
           <mat-icon class="badge-icon" aria-hidden="true">close</mat-icon>
         </button>
       }
