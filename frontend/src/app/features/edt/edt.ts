@@ -2,13 +2,15 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { forkJoin, of } from 'rxjs';
+import { Subscription, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/auth/services/auth';
+import { RoomService, TimetableRoomDto } from '../../services/room.service';
 import { EdtEventCard } from './components/edt-event-card/edt-event-card';
 import { GroupSelector } from './components/group-selector/group-selector';
 import { WeekSelector } from './components/week-selector/week-selector';
@@ -27,7 +29,8 @@ import { layoutOverlaps } from './utils/layout-utils';
   styleUrl: './edt.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Edt implements OnInit {
+export class Edt implements OnInit, OnDestroy {
+  private readonly roomService = inject(RoomService);
   private readonly studentGroupService = inject(StudentGroupService);
   private readonly teacherService = inject(TeacherService);
   private readonly timetableService = inject(EdtService);
@@ -44,6 +47,7 @@ export class Edt implements OnInit {
 
   studentGroups = signal<StudentGroupDto[]>([]);
   teachers = signal<TeacherDto[]>([]);
+  rooms = signal<TimetableRoomDto[]>([]);
   isLoading = signal<boolean>(false);
   error = signal<string | null>(null);
 
@@ -52,10 +56,14 @@ export class Edt implements OnInit {
 
   selectedGroups = signal<Set<string>>(new Set());
   selectedTeachers = signal<Set<number>>(new Set());
+  selectedRooms = signal<Set<number>>(new Set());
   unusedRoomsSelected = signal<boolean>(false);
   currentWeekStart = signal<Date>(getWeekStart(new Date()));
   events = signal<EdtEvent[]>([]);
   selectedEvent = signal<EdtEvent | null>(null);
+
+  private currentTimetableRequestId = 0;
+  private activeTimetableRequest: Subscription | null = null;
 
   studentGroupCodes = computed(() => this.studentGroups().map((g) => g.code));
 
@@ -85,6 +93,10 @@ export class Edt implements OnInit {
     this.loadFilters(true);
   }
 
+  ngOnDestroy(): void {
+    this.cancelActiveTimetableRequest();
+  }
+
   private loadFilters(autoLoadTimetable: boolean): void {
     this.isLoading.set(true);
     this.error.set(null);
@@ -92,15 +104,18 @@ export class Edt implements OnInit {
     forkJoin({
       groups: this.studentGroupService.getAllStudentGroups(),
       teachers: this.teacherService.getAllTeachers(),
+      rooms: this.roomService.getRoomsUsedInTimetable(),
     }).subscribe({
-      next: ({ groups, teachers }) => {
+      next: ({ groups, teachers, rooms }) => {
         this.studentGroups.set(groups);
         this.teachers.set(teachers);
+        this.rooms.set(rooms);
 
         if (
           autoLoadTimetable &&
           (this.selectedGroups().size > 0 ||
             this.selectedTeachers().size > 0 ||
+            this.selectedRooms().size > 0 ||
             this.unusedRoomsSelected())
         ) {
           this.loadTimetableForSelection();
@@ -126,6 +141,11 @@ export class Edt implements OnInit {
     this.loadTimetableForSelection();
   }
 
+  onSelectedRoomsChange(rooms: Set<number>): void {
+    this.selectedRooms.set(rooms);
+    this.loadTimetableForSelection();
+  }
+
   onUnusedRoomsChange(selected: boolean): void {
     this.unusedRoomsSelected.set(selected);
     this.loadTimetableForSelection();
@@ -134,6 +154,7 @@ export class Edt implements OnInit {
   onClearGroups(): void {
     this.selectedGroups.set(new Set());
     this.selectedTeachers.set(new Set());
+    this.selectedRooms.set(new Set());
     this.unusedRoomsSelected.set(false);
     this.events.set([]);
   }
@@ -144,12 +165,19 @@ export class Edt implements OnInit {
   }
 
   private loadTimetableForSelection(): void {
+    const requestId = ++this.currentTimetableRequestId;
+    this.cancelActiveTimetableRequest();
+
     const selectedGroupCodes = Array.from(this.selectedGroups());
     const selectedTeacherIds = Array.from(this.selectedTeachers());
+    const selectedRoomIds = Array.from(this.selectedRooms());
     const fetchUnusedRooms = this.unusedRoomsSelected();
 
     if (
-      (selectedGroupCodes.length === 0 && selectedTeacherIds.length === 0 && !fetchUnusedRooms) ||
+      (selectedGroupCodes.length === 0 &&
+        selectedTeacherIds.length === 0 &&
+        selectedRoomIds.length === 0 &&
+        !fetchUnusedRooms) ||
       this.isLoading() ||
       this.error()
     ) {
@@ -167,19 +195,27 @@ export class Edt implements OnInit {
     const teacherRequests = selectedTeacherIds.map((teacherId) =>
       this.timetableService.getTimetableForTeacherWeek(teacherId, this.currentWeekStart()),
     );
+    const roomRequests = selectedRoomIds.map((roomId) =>
+      this.timetableService.getTimetableForRoomWeek(roomId, this.currentWeekStart()),
+    );
 
     if (fetchUnusedRooms) {
       const allGroupRequests = this.studentGroupCodes().map((code) =>
         this.timetableService.getTimetableForGroupWeek(code, weekStart),
       );
 
-      forkJoin({
+      this.activeTimetableRequest = forkJoin({
         allGroupEvents:
           allGroupRequests.length > 0 ? forkJoin(allGroupRequests) : of([] as EdtEvent[][]),
         teacherEvents:
           teacherRequests.length > 0 ? forkJoin(teacherRequests) : of([] as EdtEvent[][]),
+        roomEvents: roomRequests.length > 0 ? forkJoin(roomRequests) : of([] as EdtEvent[][]),
       }).subscribe({
-        next: ({ allGroupEvents, teacherEvents }) => {
+        next: ({ allGroupEvents, teacherEvents, roomEvents }) => {
+          if (requestId !== this.currentTimetableRequestId) {
+            return;
+          }
+
           const allGroupCombined = allGroupEvents.flat();
           const selectedGroupEvents =
             selectedGroupCodes.length > 0
@@ -188,27 +224,35 @@ export class Edt implements OnInit {
                 )
               : [];
           const selectedTeacherEvents = teacherEvents.flat();
+          const selectedRoomEvents = roomEvents.flat();
           const mergedSelectionEvents = this.mergeEvents([
             ...selectedGroupEvents,
             ...selectedTeacherEvents,
+            ...selectedRoomEvents,
           ]);
           const unusedEvents = this.computeUnusedRoomsEvents(allGroupCombined);
 
           this.events.set(this.sortEvents([...mergedSelectionEvents, ...unusedEvents]));
           this.timetableLoading.set(false);
+          this.activeTimetableRequest = null;
         },
         error: (err) => {
+          if (requestId !== this.currentTimetableRequestId) {
+            return;
+          }
+
           console.error('Error loading timetable:', err);
           this.timetableError.set('Failed to load timetable');
           this.events.set([]);
           this.timetableLoading.set(false);
+          this.activeTimetableRequest = null;
         },
       });
 
       return;
     }
 
-    const requests = [...selectedGroupRequests, ...teacherRequests];
+    const requests = [...selectedGroupRequests, ...teacherRequests, ...roomRequests];
 
     if (requests.length === 0) {
       this.events.set([]);
@@ -216,18 +260,38 @@ export class Edt implements OnInit {
       return;
     }
 
-    forkJoin(requests).subscribe({
+    this.activeTimetableRequest = forkJoin(requests).subscribe({
       next: (selectionEvents) => {
+        if (requestId !== this.currentTimetableRequestId) {
+          return;
+        }
+
         this.events.set(this.mergeEvents(selectionEvents.flat()));
         this.timetableLoading.set(false);
+        this.activeTimetableRequest = null;
       },
       error: (err) => {
+        if (requestId !== this.currentTimetableRequestId) {
+          return;
+        }
+
         console.error('Error loading timetable:', err);
         this.timetableError.set('Failed to load timetable');
         this.events.set([]);
         this.timetableLoading.set(false);
+        this.activeTimetableRequest = null;
       },
     });
+  }
+
+  private cancelActiveTimetableRequest(): void {
+    if (!this.activeTimetableRequest) {
+      return;
+    }
+
+    this.activeTimetableRequest.unsubscribe();
+    this.activeTimetableRequest = null;
+    this.timetableLoading.set(false);
   }
 
   private mergeEvents(events: EdtEvent[]): EdtEvent[] {

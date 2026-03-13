@@ -164,18 +164,33 @@ class TimetableEventServiceTest {
         assertTrue(result.isEmpty());
     }
 
-        @Test
-        @DisplayName("Should query repository by teacher when teacher id is provided")
-        void shouldQueryRepositoryByTeacherWhenTeacherIdIsProvided() {
+    @Test
+    @DisplayName("Should query repository by teacher when teacher id is provided")
+    void shouldQueryRepositoryByTeacherWhenTeacherIdIsProvided() {
 
-                Instant start = Instant.parse("2026-02-02T00:00:00Z");
-                Instant end = Instant.parse("2026-02-09T00:00:00Z");
+        Instant start = Instant.parse("2026-02-02T00:00:00Z");
+        Instant end = Instant.parse("2026-02-09T00:00:00Z");
 
-                when(repository.findDistinctByTeachers_IdAndStartAtBetween(5L, start, end))
-                                .thenReturn(List.of());
+        when(repository.findDistinctByTeachers_IdAndStartAtBetween(5L, start, end))
+                .thenReturn(List.of());
 
-                service.getEventsBetweenDatesAndTeacher(start, end, 5L);
+        service.getEventsBetweenDates(start, end, 5L, null);
 
-                verify(repository).findDistinctByTeachers_IdAndStartAtBetween(5L, start, end);
-        }
+        verify(repository).findDistinctByTeachers_IdAndStartAtBetween(5L, start, end);
+    }
+
+    @Test
+    @DisplayName("Should query repository by room when room id is provided")
+    void shouldQueryRepositoryByRoomWhenRoomIdIsProvided() {
+
+        Instant start = Instant.parse("2026-02-02T00:00:00Z");
+        Instant end = Instant.parse("2026-02-09T00:00:00Z");
+
+        when(repository.findDistinctByRoomIdAndOverlappingDates(3L, start, end))
+                .thenReturn(List.of());
+
+        service.getEventsBetweenDates(start, end, null, 3L);
+
+        verify(repository).findDistinctByRoomIdAndOverlappingDates(3L, start, end);
+    }
 }
