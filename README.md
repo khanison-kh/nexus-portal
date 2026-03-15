@@ -27,10 +27,7 @@ Bienvenue sur le dépôt du module **Emploi du temps** de la SAÉ 2025-2026. Ce 
 
 ### Installation
 
-Cloner le projet :
-
-- avec SSH : `git clone git@forge.univ-lyon1.fr:but3-sae/but3-sae-edt.git`
-- avec HHTPS : `git clone https://forge.univ-lyon1.fr/but3-sae/but3-sae-edt.git`
+Cloner le projet.
 
 ### Lancement
 
@@ -47,28 +44,31 @@ Pour démarrer l'application sans utiliser Docker pour le Backend et le Frontend
 
 2. Lancer le **Backend** :
 
-   ```bash
-   cd backend
-   ./run.sh
-   ```
+   Assurez-vous d'être dans le dossier **backend** : `cd .\backend\`
 
-   > **Note importante** : Le script `./run.sh` permet de forcer l'utilisation de Java 21 et éviter les incompatibilités avec Lombok.
-   > Les fichiers exportés (groups_ids.txt, etc.) apparaîtront dans `backend/src/main/resources`.
+   Sur Windows : `./run.bat`
+
+   Sur Linux ou Mac : `./run.sh`
+
+   > **Note** : Le script `./run.sh` permet de forcer l'utilisation de Java 21 pour éviter les incompatibilités avec Lombok.
 
 3. Lancer le **Frontend** :
+
+   Assurez-vous d'être dans le dossier **frontend** : `cd .\frontend\`, puis :
+
    ```bash
-   cd frontend
    npm install
    npm run start
    ```
 
 ## 🌐 Accès aux Services
 
-| Service             | URL                                            | Description                      |
-| ------------------- | ---------------------------------------------- | -------------------------------- |
-| **Application Web** | [http://localhost:80](http://localhost:80)     | Interface utilisateur (Frontend) |
-| **Backend API**     | [http://localhost:8080](http://localhost:8080) | API REST Spring Boot             |
-| **pgAdmin**         | [http://localhost:5050](http://localhost:5050) | Interface d'administration BDD   |
+| Service                           | URL                                            | Description                      |
+| --------------------------------- | ---------------------------------------------- | -------------------------------- |
+| **Application Web (avec Docker)** | [http://localhost:80](http://localhost:80)     | Interface utilisateur (Frontend) |
+| **Application Web (sans Docker)** | [http://localhost:4200](http://localhost:4200)   | Interface utilisateur (Frontend) |
+| **Backend API**                   | [http://localhost:8080](http://localhost:8080) | API REST Spring Boot             |
+| **pgAdmin**                       | [http://localhost:5050](http://localhost:5050) | Interface d'administration BDD   |
 
 ---
 
