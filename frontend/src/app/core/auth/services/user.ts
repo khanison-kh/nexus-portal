@@ -8,6 +8,7 @@ export interface UserDto {
   firstName: string;
   lastName: string;
   role: string;
+  groupCode?: string;
   createdAt: string;
 }
 
@@ -50,11 +51,11 @@ export class UserService {
     });
   }
 
-  createUser(data: { firstName: string; lastName: string; email: string; role: string; password: string }): Observable<any> {
+  createUser(data: { firstName: string; lastName: string; email: string; role: string; groupCode?: string; password: string }): Observable<any> {
     return this.http.post(this.apiUrl, data, { headers: this.getHeaders() });
   }
 
-  updateUser(id: number, data: { firstName?: string; lastName?: string; email?: string; role?: string; password?: string }): Observable<any> {
+  updateUser(id: number, data: { firstName?: string; lastName?: string; email?: string; role?: string; groupCode?: string; password?: string }): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, data, { headers: this.getHeaders() });
   }
 
