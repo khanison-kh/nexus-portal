@@ -47,16 +47,8 @@ export class Sidebar implements OnInit {
 
   private allMenuItems: MenuItem[] = [
     { label: 'Tableau de bord', link: '/dashboard', icon: House, roles: [ROLES.ADMIN, 'SECRETARY', 'EDT_SUPERVISOR'] },
-    { 
-      label: 'Emploi du temps', 
-      icon: Calendar, 
-      roles: [...ROLES.ALL_AUTHENTICATED, 'SECRETARY', 'EDT_SUPERVISOR'],
-      children: [
-        { label: 'Accueil', link: '/edt', roles: [...ROLES.ALL_AUTHENTICATED, 'SECRETARY', 'EDT_SUPERVISOR'] },
-        { label: 'Tickets', link: '/tickets', roles: [ROLES.TEACHER, 'EDT_SUPERVISOR'] }
-      ]
-    },
-    { label: 'Recherche avancée', link: '/recherche-avancee', icon: MapPin, roles: ['EDT_SUPERVISOR'] },
+    { label: 'Emploi du temps', link: '/edt', icon: Calendar, roles: [...ROLES.ALL_AUTHENTICATED, 'SECRETARY', 'EDT_SUPERVISOR'] },
+    { label: 'Tickets', link: '/tickets', icon: Ticket, roles: [...ROLES.ALL_AUTHENTICATED, 'SECRETARY', 'EDT_SUPERVISOR'] },
     { label: 'Utilisateurs', link: '/utilisateurs', icon: User, roles: [ROLES.ADMIN] },
     { label: 'Salles', link: '/salles', icon: MapPin, roles: [ROLES.ADMIN] },
     { label: 'Notifications', link: '/notifications', icon: Bell, roles: [...ROLES.ALL_AUTHENTICATED, 'SECRETARY', 'EDT_SUPERVISOR'] },

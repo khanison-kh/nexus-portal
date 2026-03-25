@@ -10,6 +10,12 @@ export interface RoomDto {
   adeResourceId: number | null;
 }
 
+export interface TimetableRoomDto {
+  id: number;
+  name: string;
+  type: string;
+}
+
 export interface ImportReport {
   created: number;
   skipped: number;
@@ -30,6 +36,12 @@ export class RoomService {
 
   getRooms(): Observable<RoomDto[]> {
     return this.http.get<RoomDto[]>(this.apiUrl, { headers: this.getHeaders() });
+  }
+
+  getRoomsUsedInTimetable(): Observable<TimetableRoomDto[]> {
+    return this.http.get<TimetableRoomDto[]>(`${this.apiUrl}/used-in-timetable`, {
+      headers: this.getHeaders(),
+    });
   }
 
   createRoom(data: Partial<RoomDto>): Observable<RoomDto> {

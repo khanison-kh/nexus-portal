@@ -8,11 +8,17 @@
     ></edt-week-selector>
     <edt-group-selector
       [studentGroupCodes]="studentGroupCodes()"
+      [teachers]="teachers()"
+      [rooms]="rooms()"
       [isLoading]="isLoading()"
       [error]="error()"
       [selectedGroups]="selectedGroups()"
+      [selectedTeachers]="selectedTeachers()"
+      [selectedRooms]="selectedRooms()"
       [isUnusedRoomsSelected]="unusedRoomsSelected()"
       (selectedGroupsChange)="onSelectedGroupsChange($event)"
+      (selectedTeachersChange)="onSelectedTeachersChange($event)"
+      (selectedRoomsChange)="onSelectedRoomsChange($event)"
       (unusedRoomsChange)="onUnusedRoomsChange($event)"
       (clearGroups)="onClearGroups()"
     ></edt-group-selector>

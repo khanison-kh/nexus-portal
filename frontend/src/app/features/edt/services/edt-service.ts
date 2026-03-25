@@ -29,4 +29,17 @@ export class EdtService {
 
     return this.http.get<EdtEvent[]>(`${this.apiUrl}/by-period`, { params });
   }
+
+  getTimetableForRoomWeek(roomId: number, weekStartDt: Date): Observable<EdtEvent[]> {
+    const start = new Date(weekStartDt);
+    const end = new Date(weekStartDt);
+    end.setDate(end.getDate() + 7);
+
+    const params = new HttpParams()
+      .set('start', start.toISOString())
+      .set('end', end.toISOString())
+      .set('roomId', roomId.toString());
+
+    return this.http.get<EdtEvent[]>(`${this.apiUrl}/by-period`, { params });
+  }
 }

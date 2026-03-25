@@ -7,15 +7,15 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.edt.dto.RoomFreeSlotDto;
-import com.edt.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 
+import com.edt.dto.RoomFreeSlotDto;
 import com.edt.dto.TimetableEventDto;
 import com.edt.model.entity.Room.Room;
 import com.edt.model.entity.academics.Teacher;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
+import com.edt.repository.RoomRepository;
 import com.edt.repository.TimetableEventRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -81,11 +81,18 @@ public class TimetableEventService {
         return code;
     }
 
-    public List<TimetableEventDto> getEventsBetweenDatesAndTeacher(Instant start, Instant end, Long teacherId) {
-        return timetableEventRepository.findByStartAtBetween(start, end).stream()
-                .filter(event -> teacherId == null ||
-                        event.getTeachers().stream()
-                                .anyMatch(teacher -> teacher.getId().equals(teacherId)))
+    public List<TimetableEventDto> getEventsBetweenDates(Instant start, Instant end, Long teacherId, Long roomId) {
+        List<TimetableEvent> events;
+
+        if (teacherId != null) {
+            events = timetableEventRepository.findDistinctByTeachers_IdAndStartAtBetween(teacherId, start, end);
+        } else if (roomId != null) {
+            events = timetableEventRepository.findDistinctByRoomIdAndOverlappingDates(roomId, start, end);
+        } else {
+            events = timetableEventRepository.findByStartAtBetween(start, end);
+        }
+
+        return events.stream()
                 .map(this::toDto)
                 .toList();
     }
