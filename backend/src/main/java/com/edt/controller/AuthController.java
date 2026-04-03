@@ -28,6 +28,7 @@ public class AuthController {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final com.edt.repository.RoleRepository roleRepository;
+        private final com.edt.repository.PersonRepository personRepository;
 
 //    private final StudentRepository studentRepository;
 //    private final TeacherRepository teacherRepository;
@@ -62,7 +63,8 @@ public class AuthController {
                 .roles(roles.toArray(String[]::new))
                 .build();
                 
-        var jwtToken = jwtService.generateToken(java.util.Map.of("role", roles), userDetails);
+        var extraClaims = buildExtraClaims(user, roles);
+        var jwtToken = jwtService.generateToken(extraClaims, userDetails);
         return ResponseEntity.ok(AuthResponse.builder().token(jwtToken).build());
     }
 
@@ -87,7 +89,26 @@ public class AuthController {
                 .roles(roles.toArray(String[]::new))
                 .build();
                 
-        var jwtToken = jwtService.generateToken(java.util.Map.of("role", roles), userDetails);
+                var extraClaims = buildExtraClaims(user, roles);
+                var jwtToken = jwtService.generateToken(extraClaims, userDetails);
         return ResponseEntity.ok(AuthResponse.builder().token(jwtToken).build());
     }
+
+        private java.util.Map<String, Object> buildExtraClaims(User user, java.util.List<String> roles) {
+                java.util.Map<String, Object> extraClaims = new java.util.HashMap<>();
+                extraClaims.put("userId", user.getId());
+                extraClaims.put("role", roles);
+                personRepository.findByUserId(user.getId()).ifPresent(p -> {
+                        extraClaims.put("personId", p.getId());
+                        if (p instanceof com.edt.model.entity.academics.Teacher) {
+                                extraClaims.put("teacherId", p.getId());
+                        } else if (p instanceof com.edt.model.entity.academics.Student) {
+                                var s = (com.edt.model.entity.academics.Student) p;
+                                if (s.getGroup() != null) {
+                                        extraClaims.put("groupCode", s.getGroup().getCode().name());
+                                }
+                        }
+                });
+                return extraClaims;
+        }
 }

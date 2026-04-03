@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.edt.repository.RoomRepository;
+import com.edt.repository.PersonRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -30,9 +31,10 @@ class TimetableEventServiceTest {
 
     private final TimetableEventRepository repository = mock(TimetableEventRepository.class);
     private final RoomRepository locationRepository = mock(RoomRepository.class);
+    private final PersonRepository personRepository = mock(PersonRepository.class);
 
     private final TimetableEventService service =
-            new TimetableEventService(repository, locationRepository);
+            new TimetableEventService(repository, locationRepository, personRepository);
 
     @Test
     @DisplayName("Should query repository with week bounds")

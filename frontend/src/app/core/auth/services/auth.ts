@@ -97,4 +97,48 @@ export class AuthService {
       return null;
     }
   }
+
+  getUserId(): number | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.userId || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  getPersonId(): number | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.personId || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  getTeacherId(): number | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.teacherId || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  getGroupCode(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.groupCode || null;
+    } catch (e) {
+      return null;
+    }
+  }
 }

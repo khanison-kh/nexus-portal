@@ -41,10 +41,11 @@ public class TimetableController {
     public ResponseEntity<List<TimetableEventDto>> getEventsBetweenDates(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant end,
+            @RequestParam(required = false) Long userId,
             @RequestParam(required = false) Long teacherId
     ) {
         return ResponseEntity.ok(
-                timetableEventService.getEventsBetweenDatesAndTeacher(start, end, teacherId)
+            timetableEventService.getEventsBetweenDates(start, end, userId, teacherId)
         );
     }
 

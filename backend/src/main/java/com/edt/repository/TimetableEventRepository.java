@@ -24,6 +24,8 @@ public interface TimetableEventRepository extends JpaRepository<TimetableEvent, 
 
     List<TimetableEvent> findByStartAtBetween(Instant start, Instant end);
 
+    List<TimetableEvent> findDistinctByTeachers_IdAndStartAtBetween(Long teacherId, Instant start, Instant end);
+
     @Query("""
        SELECT e FROM TimetableEvent e
        JOIN e.rooms l

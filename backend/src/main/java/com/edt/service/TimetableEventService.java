@@ -13,9 +13,12 @@ import org.springframework.stereotype.Service;
 
 import com.edt.dto.TimetableEventDto;
 import com.edt.model.entity.Room.Room;
+import com.edt.model.entity.academics.Student;
 import com.edt.model.entity.academics.Teacher;
+import com.edt.model.entity.identity.Person;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
+import com.edt.repository.PersonRepository;
 import com.edt.repository.TimetableEventRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ public class TimetableEventService {
 
     private final TimetableEventRepository timetableEventRepository;
     private final RoomRepository locationRepository;
+    private final PersonRepository personRepository;
 
     public List<TimetableEventDto> getEventsForGroupAndWeek(StudentGroupCode groupCode, LocalDate weekStart) {
         Instant start = weekStart.atStartOfDay(ZoneId.systemDefault()).toInstant();
@@ -88,6 +92,27 @@ public class TimetableEventService {
                                 .anyMatch(teacher -> teacher.getId().equals(teacherId)))
                 .map(this::toDto)
                 .toList();
+    }
+
+    public List<TimetableEventDto> getEventsBetweenDates(Instant start, Instant end, Long userId, Long teacherId) {
+        if (userId != null) {
+            Person person = personRepository.findByUserId(userId).orElse(null);
+            if (person instanceof Teacher teacher) {
+                return timetableEventRepository.findDistinctByTeachers_IdAndStartAtBetween(teacher.getId(), start, end)
+                        .stream()
+                        .map(this::toDto)
+                        .toList();
+            }
+            if (person instanceof Student student && student.getGroup() != null) {
+                return timetableEventRepository.findByStudentGroups_CodeAndStartAtBetween(student.getGroup().getCode(), start, end)
+                        .stream()
+                        .map(this::toDto)
+                        .toList();
+            }
+            return List.of();
+        }
+
+        return getEventsBetweenDatesAndTeacher(start, end, teacherId);
     }
 
     public List<RoomFreeSlotDto> getFreeSlotsByRoom(
