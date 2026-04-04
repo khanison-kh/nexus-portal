@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import com.edt.dto.RoomFreeSlotDto;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -13,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.edt.dto.RoomFreeSlotDto;
 import com.edt.dto.TimetableEventDto;
 import com.edt.model.enums.StudentGroupCode;
 import com.edt.service.TimetableEventService;
@@ -40,11 +41,11 @@ public class TimetableController {
     public ResponseEntity<List<TimetableEventDto>> getEventsBetweenDates(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant end,
-            @RequestParam(required = false) Long teacherId,
-            @RequestParam(required = false) Long roomId
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) Long teacherId
     ) {
         return ResponseEntity.ok(
-            timetableEventService.getEventsBetweenDates(start, end, teacherId, roomId)
+            timetableEventService.getEventsBetweenDates(start, end, userId, teacherId)
         );
     }
 

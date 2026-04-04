@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-popup-new-ticket',
@@ -29,9 +30,11 @@ export class PopupNewTicket {
     public dialogRef: MatDialogRef<PopupNewTicket>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private http: HttpClient,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private authService: AuthService
   )
   {
+    const currentUserId = this.authService.getUserId();
     this.form = this.fb.group
     ({
       status: ['PENDING'],
@@ -39,7 +42,7 @@ export class PopupNewTicket {
       motif: [''],
       createDate: [new Date()],
       replyDate: [''],
-      authorId: ['1'],
+      authorId: [currentUserId ? currentUserId.toString() : ''],
       courseId: ['1'],
       date: [''],
       creneau: [''],
@@ -188,6 +191,13 @@ export class PopupNewTicket {
     if (!date || !creneau) return;
 
     const [startTime, endTime] = this.getHoursFromCreneau(creneau);
+    const userId = this.authService.getUserId();
+
+    if (!userId) {
+      console.error('Utilisateur non connecté: impossible de filtrer les cours');
+      this.listeToMove = [];
+      return;
+    }
 
     if (type === 'ROOM_CHANGE') {
 
@@ -212,7 +222,7 @@ export class PopupNewTicket {
     const startISO = `${date}T${startTime}Z`;
     const endISO = `${date}T${endTime}Z`;
 
-    const url = `http://localhost:8080/api/timetable/by-period?start=${startISO}&end=${endISO}`;
+    const url = `http://localhost:8080/api/timetable/by-period?start=${startISO}&end=${endISO}&userId=${userId}`;
 
     this.http.get<any[]>(url).subscribe({
       next: (data) => {

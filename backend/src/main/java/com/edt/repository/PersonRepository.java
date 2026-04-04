@@ -9,6 +9,5 @@ import java.util.Optional;
 
 @Repository
 public interface PersonRepository extends JpaRepository<Person, Long> {
-
-    Optional<Person> findByUserId(Long userId);
+	Optional<Person> findByUserId(Long userId);
 }

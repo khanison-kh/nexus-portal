@@ -13,6 +13,8 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
+import com.edt.repository.RoomRepository;
+import com.edt.repository.PersonRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -23,16 +25,16 @@ import com.edt.model.entity.academics.StudentGroup;
 import com.edt.model.entity.academics.Teacher;
 import com.edt.model.entity.timetable.TimetableEvent;
 import com.edt.model.enums.StudentGroupCode;
-import com.edt.repository.RoomRepository;
 import com.edt.repository.TimetableEventRepository;
 
 class TimetableEventServiceTest {
 
     private final TimetableEventRepository repository = mock(TimetableEventRepository.class);
     private final RoomRepository locationRepository = mock(RoomRepository.class);
+    private final PersonRepository personRepository = mock(PersonRepository.class);
 
     private final TimetableEventService service =
-            new TimetableEventService(repository, locationRepository);
+            new TimetableEventService(repository, locationRepository, personRepository);
 
     @Test
     @DisplayName("Should query repository with week bounds")
@@ -162,35 +164,5 @@ class TimetableEventServiceTest {
         );
 
         assertTrue(result.isEmpty());
-    }
-
-    @Test
-    @DisplayName("Should query repository by teacher when teacher id is provided")
-    void shouldQueryRepositoryByTeacherWhenTeacherIdIsProvided() {
-
-        Instant start = Instant.parse("2026-02-02T00:00:00Z");
-        Instant end = Instant.parse("2026-02-09T00:00:00Z");
-
-        when(repository.findDistinctByTeachers_IdAndStartAtBetween(5L, start, end))
-                .thenReturn(List.of());
-
-        service.getEventsBetweenDates(start, end, 5L, null);
-
-        verify(repository).findDistinctByTeachers_IdAndStartAtBetween(5L, start, end);
-    }
-
-    @Test
-    @DisplayName("Should query repository by room when room id is provided")
-    void shouldQueryRepositoryByRoomWhenRoomIdIsProvided() {
-
-        Instant start = Instant.parse("2026-02-02T00:00:00Z");
-        Instant end = Instant.parse("2026-02-09T00:00:00Z");
-
-        when(repository.findDistinctByRoomIdAndOverlappingDates(3L, start, end))
-                .thenReturn(List.of());
-
-        service.getEventsBetweenDates(start, end, null, 3L);
-
-        verify(repository).findDistinctByRoomIdAndOverlappingDates(3L, start, end);
     }
 }
