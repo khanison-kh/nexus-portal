@@ -1,9 +1,11 @@
 package com.edt.service;
 
 import java.io.IOException;
+import java.text.Normalizer;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -72,17 +74,18 @@ public class IcsSynchronizationService {
     public void syncFromUrl(String url) throws IOException {
         List<ParsedEvent> parsedEvents = icsParserService.parseFromUrl(url);
         log.info("Fetched {} events from ICS. Processing...", parsedEvents.size());
+        Map<String, Teacher> teacherLookup = buildTeacherLookup();
 
         for (ParsedEvent parsed : parsedEvents) {
             try {
-                processEvent(parsed);
+                processEvent(parsed, teacherLookup);
             } catch (Exception e) {
                 log.warn("Error processing event {}: {}", parsed.icsUid(), e.getMessage());
             }
         }
     }
 
-    private void processEvent(ParsedEvent parsed) {
+    private void processEvent(ParsedEvent parsed, Map<String, Teacher> teacherLookup) {
         TimetableEvent event = timetableEventRepository.findByIcsUid(parsed.icsUid())
                 .orElseGet(() -> {
                     TimetableEvent newEvent = new TimetableEvent();
@@ -122,11 +125,12 @@ public class IcsSynchronizationService {
         if (parsed.teachers() != null) {
             for (String teacherName : parsed.teachers()) {
                 if (teacherName == null || teacherName.isBlank()) continue;
-                teacherRepository.findByFullName(teacherName.trim())
-                        .ifPresentOrElse(
-                            teachers::add,
-                            () -> log.debug("Teacher not found in DB, skipping: '{}'", teacherName.trim())
-                        );
+                Teacher teacher = resolveTeacher(teacherName, teacherLookup);
+                if (teacher != null) {
+                    teachers.add(teacher);
+                } else {
+                    log.debug("Teacher not found in DB, skipping: '{}'", teacherName.trim());
+                }
             }
         }
         event.setTeachers(teachers);
@@ -147,6 +151,55 @@ public class IcsSynchronizationService {
         event.setStudentGroups(groups);
 
         timetableEventRepository.save(event);
+    }
+
+    private Map<String, Teacher> buildTeacherLookup() {
+        Map<String, Teacher> lookup = new HashMap<>();
+        for (Teacher teacher : teacherRepository.findAll()) {
+            String firstName = teacher.getFirstName() != null ? teacher.getFirstName().trim() : "";
+            String lastName = teacher.getLastName() != null ? teacher.getLastName().trim() : "";
+
+            putTeacherKey(lookup, lastName + " " + firstName, teacher);
+            putTeacherKey(lookup, firstName + " " + lastName, teacher);
+            putTeacherKey(lookup, lastName, teacher);
+
+            if (lastName.contains(" ")) {
+                String[] parts = lastName.split("\\s+");
+                if (parts.length >= 2) {
+                    putTeacherKey(lookup, parts[0] + " " + parts[1], teacher);
+                    putTeacherKey(lookup, parts[1] + " " + parts[0], teacher);
+                }
+            }
+        }
+        return lookup;
+    }
+
+    private Teacher resolveTeacher(String rawTeacherName, Map<String, Teacher> teacherLookup) {
+        String normalized = normalizeTeacherKey(rawTeacherName);
+        if (normalized.isEmpty()) {
+            return null;
+        }
+        return teacherLookup.get(normalized);
+    }
+
+    private void putTeacherKey(Map<String, Teacher> lookup, String candidate, Teacher teacher) {
+        String key = normalizeTeacherKey(candidate);
+        if (!key.isEmpty() && !lookup.containsKey(key)) {
+            lookup.put(key, teacher);
+        }
+    }
+
+    private String normalizeTeacherKey(String input) {
+        if (input == null) {
+            return "";
+        }
+        String value = input.trim().replaceAll("\\s+", " ");
+        if (value.isEmpty()) {
+            return "";
+        }
+        String noDiacritics = Normalizer.normalize(value, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        return noDiacritics.toLowerCase(Locale.ROOT);
     }
 
 
